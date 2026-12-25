@@ -1,0 +1,37 @@
+[package]
+name = "openvm-scrypt"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+openvm-bigint-circuit = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-sha2-air = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-sha2-circuit = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+sha2 = { version = "=0.10.9", default-features = false, features = ["compress"] }
+openvm-bigint-guest = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-bigint-transpiler = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-circuit.workspace = true
+openvm-circuit-derive.workspace = true
+openvm-circuit-primitives.workspace = true
+openvm-circuit-primitives-derive.workspace = true
+openvm-instructions.workspace = true
+openvm-rv32-adapters.workspace = true
+openvm-rv32im-circuit.workspace = true
+openvm-sdk.workspace = true
+openvm-sdk-config.workspace = true
+openvm-transpiler.workspace = true
+openvm-stark-backend.workspace = true
+openvm-stark-sdk.workspace = true
+serde.workspace = true
+derive_more = { version = "2", features = ["from"] }
+
+# The SDK derive macros inspect these cfgs. Only the interpreter is built here.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("tco", "aot"))'] }
+
+[dev-dependencies]
+openvm-circuit = { workspace = true, features = ["test-utils"] }
+hex = "0.4"
+salsa20 = { version = "=0.11.0", default-features = false }

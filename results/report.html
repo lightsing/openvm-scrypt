@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rdoge · OpenVM 2.1 CPU 实测</title>
+<style>
+:root { color-scheme:light dark; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--foreground,CanvasText); font:14px/1.5 var(--font-sans,system-ui,sans-serif); }
+header,nav,.top,.row,.key,.ctrl,.check,.scroller {display:flex;align-items:center}
+[hidden] {display:none!important}
+.ctrl {margin-top:8px;min-height:27px;gap:10px;justify-content:space-between;font-size:12px}
+.check {gap:5px;white-space:nowrap;cursor:pointer}
+input {accent-color:var(--chart-2,#00847b);cursor:pointer}
+.scroller {gap:8px;flex:1}
+.scroller input {min-width:60px;width:100%}
+#batch {font-variant-numeric:tabular-nums;font-weight:550;min-width:124px;white-space:nowrap}
+#reference {font-variant-numeric:tabular-nums}
+#refKey {display:flex}
+#reference b {color:var(--foreground,CanvasText)}
+header {justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+nav {gap:2px;background:var(--secondary,color-mix(in srgb,CanvasText 6%,Canvas));padding:3px;border-radius:var(--radius,7px)}
+button,select {font:inherit;color:inherit;cursor:pointer;border:0;background:transparent}
+button {font-size:13px;border-radius:calc(var(--radius,7px) - 2px);padding:5px 12px;white-space:nowrap}
+button[aria-pressed=true] {background:var(--card,Canvas);box-shadow:0 1px 3px color-mix(in srgb,var(--foreground,CanvasText) 15%,transparent);font-weight:600}
+select {max-width:100%;border:1px solid var(--border,color-mix(in srgb,CanvasText 20%,Canvas));border-radius:var(--radius,7px);padding:6px 8px;background:var(--card,Canvas)}
+option {color:var(--foreground,CanvasText);background:var(--card,Canvas)}
+button:focus-visible,select:focus-visible {outline:2px solid var(--ring,Highlight);outline-offset:2px}
+.top,.key,footer {color:color-mix(in srgb,var(--foreground,CanvasText) 72%,var(--background,Canvas));font-size:12px}
+.top {justify-content:space-between;gap:6px}
+.top span:last-child {text-align:right}
+#plot {height:338px;display:flex;flex-direction:column;justify-content:space-evenly;margin:4px 0}
+.row {gap:10px;min-height:30px}
+.name {font-size:13px;flex:0 0 144px;white-space:nowrap}
+.rail {flex:1;position:relative;height:13px;background:color-mix(in srgb,var(--foreground,CanvasText) 5%,transparent);border-radius:3px}
+.bar {position:absolute;height:100%;min-width:2px;left:0;top:0;background:var(--chart-2,#00847b);border-radius:3px}
+.out {text-align:right;flex:0 0 97px;font-variant-numeric:tabular-nums;font-size:13px}
+.key {gap:12px;flex-wrap:wrap;border-top:1px solid var(--border,color-mix(in srgb,CanvasText 15%,Canvas));padding-top:9px}
+.key span {display:flex;align-items:center;gap:5px}
+.dot {display:inline-block;width:9px;height:9px;border-radius:2px}
+footer {margin-top:8px;min-height:36px}
+details {font-size:12px;line-height:1.6} summary {cursor:pointer;font-weight:550}
+details p {margin:6px 0} details p:last-child {margin-bottom:0}
+#plot.overview {height:346px;display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;grid-template-rows:30px repeat(7,1fr);margin:10px 0 4px}
+.compare {display:grid;grid-template-columns:1.04fr repeat(3,1fr);column-gap:22px;align-items:center;border-top:1px solid var(--border,color-mix(in srgb,CanvasText 11%,Canvas))}
+.compare.hdr {border-top:0;font-size:12px;font-weight:550}
+.compare.hdr span:not(:first-child) {text-align:right}
+.compare button {text-align:left;font-size:13px;padding:3px 0;border-radius:2px}
+.compare button:hover {text-decoration:underline}
+.compare button::after {content:" ›";opacity:.6}
+.mark {font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.mark .rail {height:5px;margin-top:3px}
+.mark.best {font-weight:650}
+.mark .bar {border-radius:2px}
+#explain {font-size:12px;line-height:1.6;margin-top:8px;color:color-mix(in srgb,var(--foreground,CanvasText) 74%,var(--background,Canvas))}
+@media (max-width:525px) {
+.compare {grid-template-columns:1.15fr repeat(3,1fr);column-gap:10px}
+.compare button,.mark {font-size:12px}
+.compare.hdr {font-size:11px}
+#explain {font-size:11px}
+.long {display:none}
+header {flex-direction:column;align-items:stretch}
+nav button {flex:1; padding:5px 4px}
+.row {gap:6px}.name {flex-basis:110px;font-size:12px}.out {flex-basis:74px;font-size:12px}
+.key {gap:9px;font-size:11px}.top {font-size:11px}.rail{height:12px}
+}
+</style>
+</head>
+<body>
+<header>
+<select id="input" aria-label="选择区块或区间"></select>
+<nav aria-label="比较指标">
+<button data-id="3" aria-pressed="true">证明秒数</button>
+<button data-id="0" aria-pressed="false">分段数</button>
+<button data-id="1" aria-pressed="false">计量成本</button>
+<button data-id="2" aria-pressed="false">指令数</button>
+</nav>
+</header>
+<div class="top"><span id="unit"></span><span>OpenVM 2.1 · M3 Pro · 证明用 4 线程</span></div>
+<div id="explain" hidden>每行单独缩放，最小值加粗。点击左边的样本可查看所有方案。</div>
+<div class="ctrl">
+ <span id="reference"></span>
+ <label class="check"><input type="checkbox" id="controls">显示软件对照</label>
+ <label class="scroller" hidden><span id="batch"></span><input type="range" id="size" min="0" max="32" step="1" value="7" aria-label="选取连续区块数量"></label>
+</div>
+<section id="plot" aria-live="polite" aria-label="区块输入相同，条形越短越好"></section>
+<div class="key">
+<span id="refKey"><i class="dot" style="background:var(--muted-foreground,GrayText)"></i>软件或 SHA 对照</span>
+<span><i class="dot" style="background:var(--chart-2,#00847b)"></i>Salsa 系列</span>
+<span><i class="dot" style="background:var(--chart-1,#4476cb)"></i>BlockMix、ROMix 与 scrypt</span>
+</div>
+<div id="overkey" class="key" hidden>
+<span><i class="dot" style="background:var(--chart-2,#00847b)"></i>八轮 Salsa + ALU256</span>
+<span><i class="dot" style="background:var(--chart-1,#4476cb)"></i>完整 scrypt 宽行</span>
+<span><i class="dot" style="background:var(--chart-4,#9160ba)"></i>完整 scrypt 双行</span>
+</div>
+<footer id="method"></footer>
+<details><summary>这些指令能复用到哪里</summary>
+<p><b>四轮</b>可组合出 Salsa20/8、/12、/20。<b>八轮</b>带输入 XOR 和前馈，适用于不同参数的 scrypt。<b>BlockMix</b> 合并两次八轮运算，固定 r=1。<b>ROMix</b> 进一步把 1,024 项查表放进电路，固定 N 和 r。<b>完整 scrypt</b> 接收 80 字节区块头，内部完成两次 PBKDF2 和中间的 ROMix。宽行版每行验证一次 BlockMix，双行版每行验证一次 Salsa20/8，两者使用相同的指令和 ELF。以上指令都不能直接执行 ChaCha。</p>
+<p><b>Int256</b> 启用 OpenVM 全部 256 位整数指令。<b>ALU256</b> 只启用其中的加、减、异或、与和或。相同轮数的两种配置使用同一份 guest ELF。</p>
+</details>
+<script>
+const rows={"parent":{"base":[3,149.68,3585973,87.199,1,87.199,87.199],"sha":[3,145.89,3492889,91.232,1,91.232,91.232],"perm4":[1,14.574,95364,44.715,1,44.715,44.715],"alu4":[1,14.574,95364,38.821,1,38.821,38.821],"salsa":[1,15.159,201874,39.43,1,39.43,39.43],"wide":[1,11.044,78905,45.136,1,45.136,45.136],"alu8":[1,11.044,78905,38.612,1,38.612,38.612],"blockmix":[1,10.121,67645,45.021,1,45.021,45.021],"romix":[1,9.804,55224,45.113,1,45.113,45.113],"full":[1,8.51,46209,43.937,1,43.937,43.937],"split":[1,9.312,46209,43.353,1,43.353,43.353]},"37-38":{"base":[5,312.246,7474818,150.125,1,150.125,150.125],"sha":[5,304.681,7288914,null,0,null,null],"perm4":[1,41.974,491822,56.421,1,56.421,56.421],"alu4":[1,41.974,491822,43.75,1,43.75,43.75],"salsa":[1,43.19,706246,44.532,1,44.532,44.532],"wide":[1,34.989,460946,49.928,1,49.928,49.928],"alu8":[1,34.989,460946,43.717,1,43.717,43.717],"blockmix":[1,33.153,438753,48.728,1,48.728,48.728],"romix":[1,32.518,413836,48.844,1,48.844,48.844],"full":[1,29.899,395114,48.742,1,48.742,48.742],"split":[1,31.504,395114,48.521,1,48.521,48.521]},"1025":{"base":[3,158.66,3796968,89.891,1,89.891,89.891],"sha":[3,154.876,3703964,null,0,null,null],"perm4":[1,23.523,305418,null,0,null,null],"alu4":[1,23.523,305418,null,0,null,null],"salsa":[1,24.131,412630,null,0,null,null],"wide":[1,20.03,289980,null,0,null,null],"alu8":[1,20.03,289980,40.689,1,40.689,40.689],"blockmix":[1,19.114,278942,null,0,null,null],"romix":[1,18.796,266477,null,0,null,null],"full":[1,17.487,257116,45.309,1,45.309,45.309],"split":[1,18.29,257116,44.988,1,44.988,44.988]},"1025-1026":{"base":[5,312.604,7483780,null,0,null,null],"sha":[5,305.039,7297879,null,0,null,null],"perm4":[1,42.331,500787,null,0,null,null],"alu4":[1,42.331,500787,null,0,null,null],"salsa":[1,43.548,715211,null,0,null,null],"wide":[1,35.346,469911,null,0,null,null],"alu8":[1,35.346,469911,null,0,null,null],"blockmix":[1,33.511,447715,null,0,null,null],"romix":[1,32.875,422798,null,0,null,null],"full":[1,30.256,404076,null,0,null,null],"split":[1,31.862,404076,null,0,null,null]},"168":{"base":[3,174.556,4161981,null,0,null,null],"sha":[3,170.758,4068673,null,0,null,null],"perm4":[1,39.405,670127,null,0,null,null],"alu4":[1,39.405,670127,null,0,null,null],"salsa":[1,40.019,777453,null,0,null,null],"wide":[1,35.912,654689,null,0,null,null],"alu8":[1,35.912,654689,null,0,null,null],"blockmix":[1,35.022,644251,null,0,null,null],"romix":[1,34.667,630897,null,0,null,null],"full":[1,33.374,621970,null,0,null,null],"split":[1,34.177,621970,null,0,null,null]},"8193":{"base":[13,935.794,22223673,null,0,null,null],"sha":[13,931.66,22123861,null,0,null,null],"perm4":[12,800.306,18725315,null,0,null,null],"alu4":[11,800.306,18725315,null,0,null,null],"salsa":[11,800.985,18832126,null,0,null,null],"wide":[12,796.814,18709877,null,0,null,null],"alu8":[11,796.814,18709877,null,0,null,null],"blockmix":[11,796.897,18722232,null,0,null,null],"romix":[11,795.66,18688337,null,0,null,null],"full":[11,794.507,18683289,null,0,null,null],"split":[11,795.31,18683289,null,0,null,null]},"1034384":{"base":[13,933.678,19951183,387.487,1,387.487,387.487],"sha":[13,929.802,19856089,null,0,null,null],"perm4":[11,798.448,16457543,null,0,null,null],"alu4":[11,798.448,16457543,null,0,null,null],"salsa":[11,799.096,16565477,337.416,1,337.416,337.416],"wide":[11,794.955,16442105,null,0,null,null],"alu8":[11,794.955,16442105,324.327,1,324.327,324.327],"blockmix":[11,794.197,16434774,360.024,1,360.024,360.024],"romix":[11,793.735,16418935,null,0,null,null],"full":[11,792.456,16410410,344.073,1,344.073,344.073],"split":[11,793.259,16410410,343.886,1,343.886,343.886]},"1025-1028":{"base":[9,620.069,14849817,null,0,null,null],"sha":[9,604.943,14478116,null,0,null,null],"perm4":[2,79.528,883932,null,0,null,null],"alu4":[2,79.528,883932,null,0,null,null],"salsa":[2,81.962,1312780,null,0,null,null],"wide":[1,65.558,822180,null,0,null,null],"alu8":[1,65.558,822180,null,0,null,null],"blockmix":[1,61.884,777674,null,0,null,null],"romix":[1,60.613,727853,null,0,null,null],"full":[1,55.375,690409,null,0,null,null],"split":[1,58.586,690409,null,0,null,null]},"1025-1032":{"base":[17,1233.949,29560564,497.657,1,497.657,497.657],"sha":[17,1203.699,28817263,null,0,null,null],"perm4":[3,152.869,1628895,106.218,1,106.218,106.218],"alu4":[3,152.869,1628895,90.514,1,90.514,90.514],"salsa":[3,157.736,2486591,96.232,1,96.232,96.232],"wide":[2,124.929,1505391,85.401,1,85.401,85.401],"alu8":[2,124.929,1505391,77.208,3,73.924,77.437],"blockmix":[2,117.576,1416265,82.841,3,82.392,86.543],"romix":[2,115.036,1316636,82.741,1,82.741,82.741],"full":[2,104.559,1241748,80.361,3,79.874,82.914],"split":[2,110.982,1241748,80.308,3,79.439,81.042]},"1025-1037":{"base":[28,1999.33,47911627,null,0,null,null],"sha":[27,1950.175,46703811,null,0,null,null],"perm4":[4,242.577,2522713,null,0,null,null],"alu4":[4,242.577,2522713,null,0,null,null],"salsa":[4,250.485,3916469,null,0,null,null],"wide":[4,197.173,2322019,null,0,null,null],"alu8":[4,197.173,2322019,121.085,1,121.085,121.085],"blockmix":[4,185.224,2177133,null,0,null,null],"romix":[3,181.096,2015244,107.269,1,107.269,107.269],"full":[3,164.071,1893551,101.146,1,101.146,101.146],"split":[3,174.508,1893551,98.921,1,98.921,98.921]},"1025-1040":{"base":[34,2470.465,59195376,null,0,null,null],"sha":[33,2409.961,57708731,null,0,null,null],"perm4":[6,308.302,3331995,null,0,null,null],"alu4":[5,308.302,3331995,null,0,null,null],"salsa":[5,318.037,5047390,null,0,null,null],"wide":[4,252.421,3084987,null,0,null,null],"alu8":[4,252.421,3084987,null,0,null,null],"blockmix":[4,237.73,2907021,null,0,null,null],"romix":[4,232.621,2707103,null,0,null,null],"full":[3,211.683,2557724,null,0,null,null],"split":[4,224.528,2557724,null,0,null,null]},"1025-1056":{"base":[68,4918.274,117890626,null,0,null,null],"sha":[66,4797.274,114917533,null,0,null,null],"perm4":[10,593.957,6164061,null,0,null,null],"alu4":[10,593.957,6164061,null,0,null,null],"salsa":[9,613.425,9594848,null,0,null,null],"wide":[8,482.194,5670045,null,0,null,null],"alu8":[8,482.194,5670045,null,0,null,null],"blockmix":[8,452.793,5313647,null,0,null,null],"romix":[8,442.604,4914497,null,0,null,null],"full":[6,400.713,4615342,null,0,null,null],"split":[7,426.403,4615342,null,0,null,null]},"1025-1088":{"base":[135,9815.561,235325458,null,0,null,null],"sha":[131,9573.569,229379421,null,0,null,null],"perm4":[19,1166.935,11872477,null,0,null,null],"alu4":[19,1166.935,11872477,null,0,null,null],"salsa":[18,1205.869,18734048,null,0,null,null],"wide":[16,943.408,10884445,null,0,null,null],"alu8":[16,943.408,10884445,472.315,1,472.315,472.315],"blockmix":[16,884.589,10171231,null,0,null,null],"romix":[15,864.24,9373617,null,0,null,null],"full":[10,780.441,8774910,324.804,1,324.804,324.804],"split":[13,831.822,8774910,396.741,1,396.741,396.741]},"tree":{"alu8":[null,null,null,479.021161542,1,null,null,[76.269691917,324.326673625,78.424796]],"base":[null,null,null,540.551097208,1,null,null,[75.828425916,387.486815417,77.235855875]],"full":[null,null,null,504.995437875,1,null,null,[78.666505959,344.073475083,82.255456833]],"salsa":[null,null,null,487.912053125,1,null,null,[73.636212417,337.4156855,76.860155208]],"split":[null,null,null,505.6830657500001,1,null,null,[79.08330325,343.885848875,82.713913625]]}};
+const sweep={"3":{"alu4":2,"salsa":1,"alu8":1,"blockmix":1,"romix":1,"full":1,"split":1},"4":{"alu4":2,"salsa":2,"alu8":1,"blockmix":1,"romix":1,"full":1,"split":1},"5":{"alu4":2,"salsa":2,"alu8":2,"blockmix":2,"romix":2,"full":2,"split":2},"6":{"alu4":2,"salsa":2,"alu8":2,"blockmix":2,"romix":2,"full":2,"split":2},"7":{"alu4":3,"salsa":3,"alu8":2,"blockmix":2,"romix":2,"full":2,"split":2},"8":{"alu4":3,"salsa":3,"alu8":2,"blockmix":2,"romix":2,"full":2,"split":2},"9":{"alu4":3,"salsa":3,"alu8":3,"blockmix":3,"romix":3,"full":2,"split":3},"10":{"alu4":4,"salsa":3,"alu8":3,"blockmix":3,"romix":3,"full":2,"split":3},"11":{"alu4":4,"salsa":4,"alu8":3,"blockmix":3,"romix":3,"full":3,"split":3},"12":{"alu4":4,"salsa":4,"alu8":3,"blockmix":3,"romix":3,"full":3,"split":3},"13":{"alu4":4,"salsa":4,"alu8":4,"blockmix":4,"romix":3,"full":3,"split":3},"14":{"alu4":5,"salsa":4,"alu8":4,"blockmix":4,"romix":4,"full":3,"split":3},"15":{"alu4":5,"salsa":5,"alu8":4,"blockmix":4,"romix":4,"full":3,"split":4},"16":{"alu4":5,"salsa":5,"alu8":4,"blockmix":4,"romix":4,"full":3,"split":4},"17":{"alu4":6,"salsa":5,"alu8":5,"blockmix":5,"romix":4,"full":4,"split":4},"18":{"alu4":6,"salsa":6,"alu8":5,"blockmix":5,"romix":5,"full":4,"split":4},"19":{"alu4":6,"salsa":6,"alu8":5,"blockmix":5,"romix":5,"full":4,"split":4},"20":{"alu4":7,"salsa":6,"alu8":5,"blockmix":5,"romix":5,"full":4,"split":5},"21":{"alu4":7,"salsa":6,"alu8":6,"blockmix":6,"romix":5,"full":4,"split":5},"22":{"alu4":7,"salsa":7,"alu8":6,"blockmix":6,"romix":6,"full":4,"split":5},"23":{"alu4":7,"salsa":7,"alu8":6,"blockmix":6,"romix":6,"full":4,"split":5},"24":{"alu4":8,"salsa":7,"alu8":6,"blockmix":6,"romix":6,"full":5,"split":6},"25":{"alu4":8,"salsa":7,"alu8":7,"blockmix":7,"romix":6,"full":5,"split":6},"26":{"alu4":8,"salsa":8,"alu8":7,"blockmix":7,"romix":6,"full":5,"split":6},"27":{"alu4":8,"salsa":8,"alu8":7,"blockmix":7,"romix":7,"full":5,"split":6},"28":{"alu4":9,"salsa":8,"alu8":7,"blockmix":7,"romix":7,"full":5,"split":6},"29":{"alu4":9,"salsa":9,"alu8":8,"blockmix":8,"romix":7,"full":5,"split":7},"30":{"alu4":9,"salsa":9,"alu8":8,"blockmix":8,"romix":7,"full":5,"split":6},"31":{"alu4":10,"salsa":9,"alu8":8,"blockmix":8,"romix":8,"full":6,"split":7},"32":{"alu4":10,"salsa":9,"alu8":8,"blockmix":8,"romix":8,"full":6,"split":7},"64":{"alu4":19,"salsa":18,"alu8":16,"blockmix":16,"romix":15,"full":10,"split":13},"128":{"alu4":38,"salsa":35,"alu8":32,"blockmix":32,"romix":29,"full":20,"split":27},"256":{"alu4":75,"salsa":70,"alu8":65,"blockmix":65,"romix":58,"full":39,"split":56}};
+const sizes=Object.keys(sweep).map(Number).sort((a,b)=>a-b);
+const get=id=>document.getElementById(id);
+const control=get('controls'),size=get('size');
+const labels={base:'原版软件',sha:'仅优化 PBKDF2',perm4:'四轮 + Int256',alu4:'四轮 + ALU256',salsa:'Salsa20/8',wide:'八轮 + Int256',alu8:'八轮 + ALU256',blockmix:'BlockMix (r=1)',romix:'ROMix (1024, 1)',full:'scrypt · 宽行',split:'scrypt · 双行'};
+const cases={'tree':'锚定证明 · 1,034,384','1025-1088':'连续 64 块 · 1,025–1,088','1025-1037':'连续 13 块 · 1,025–1,037','parent':'单个 AuxPoW 父头','37-38':'早期区块 37–38','1034384':'主网 1,034,384 · AuxPoW','1025-1032':'连续 8 块 · 1,025–1,032','1025-1028':'连续 4 块 · 1,025–1,028','1025-1040':'连续 16 块 · 1,025–1,040','1025-1056':'连续 32 块 · 1,025–1,056','168':'主网 168','1025':'主网 1,025','1025-1026':'主网 1,025–1,026','8193':'主网 8,193'};
+const order=['1025-1032','1025-1037','1025-1088','parent','1034384','tree','37-38','1025-1028','1025-1040','1025-1056','168','1025','1025-1026','8193'];
+let preferred=3;
+const chooser=document.getElementById('input'), plot=document.getElementById('plot');
+const buttons=[...document.querySelectorAll('button')];
+const timed=id=>Object.values(rows[id]).some(v=>v[3]!=null);
+for (const k of order.filter(id=>id in rows)) {
+  const opt=document.createElement('option');opt.value=k;opt.textContent=cases[k]+(timed(k)?'':' · 仅计量');chooser.append(opt);
+}
+if(sizes.length){
+  const opt=new Option('调整批大小 · 3–256 块','sweep');
+  chooser.add(opt,Math.min(6,chooser.length));
+  size.max=String(sizes.length-1);
+  size.value=String(Math.max(0,sizes.indexOf(256)));
+}
+const overviewCases=[['parent','单个父头'],['1025','1,025 单块'],['37-38','37–38 两块'],['1025-1032','连续 8 块'],['1025-1037','连续 13 块'],['1025-1088','连续 64 块'],['1034384','1,034,384']];
+const focus=['alu8','full','split'];
+const colors=['var(--chart-2,#00847b)','var(--chart-1,#4476cb)','var(--chart-4,#9160ba)'];
+if (overviewCases.every(([k])=>focus.every(a=>rows[k]&&rows[k][a]))) {
+  chooser.add(new Option('选型总览 · 7 组样本','overview'),0);
+  chooser.value='overview';
+}
+function compare(){
+  const m=preferred;
+  buttons.forEach(b=>{b.setAttribute('aria-pressed',String(Number(b.dataset.id)===m));b.disabled=false;b.style.opacity='1'});
+  get('unit').textContent=['VM 分段数','百万 trace 单元','百万条指令','证明耗时（秒）'][m];
+  plot.replaceChildren();
+  const hdr=document.createElement('div');
+  hdr.className='compare hdr';
+  hdr.innerHTML='<span>任务</span><span>Salsa<span class="long">20/8</span> + ALU</span><span><span class="long">scrypt · </span>宽行</span><span><span class="long">scrypt · </span>双行</span>';
+  plot.append(hdr);
+  for (const [k,name] of overviewCases){
+    const values=focus.map(a=>rows[k][a][m]);
+    const valid=values.filter(v=>v!=null);
+    const max=Math.max(...valid), min=Math.min(...valid);
+    const g=document.createElement('div');g.className='compare';
+    const link=document.createElement('button');link.type='button';link.textContent=name;link.title=cases[k]+' · 查看各配置';
+    link.addEventListener('click',()=>{chooser.value=k;show();chooser.focus()});g.append(link);
+    values.forEach((v,i)=>{
+      const a=focus[i],mark=document.createElement('div');mark.className='mark';
+      if(v==null){mark.textContent='—';g.append(mark);return}
+      if(v===min&&min!==max)mark.classList.add('best');
+      const fmt=m===0?String(v):m===2?(v/1e6).toFixed(3):v.toFixed(m===3?1:2);
+      const suffix=m===3&&rows[k][a][4]>1?' · '+rows[k][a][4]+' 次，范围 '+rows[k][a][5].toFixed(1)+'–'+rows[k][a][6].toFixed(1)+' 秒':'';
+      mark.title=cases[k]+' · '+labels[a]+' · '+fmt+suffix;mark.setAttribute('aria-label',mark.title);
+      mark.textContent=fmt;
+      const rail=document.createElement('div'),bar=document.createElement('div');
+      rail.className='rail';bar.className='bar';bar.style.background=colors[i];bar.style.width=(100*v/max)+'%';
+      rail.append(bar);mark.append(rail);g.append(mark);
+    });
+    plot.append(g);
+  }
+  const count=focus.map(a=>rows['1025-1032'][a][4]);
+  const sample=count.every(x=>x===3)?'8 块取 3 次中位数，其余各测 1 次。':'只列出已完成的证明，重复测量取中位数。';
+  get('method').textContent=['4 GiB 的 trace 预算决定每个证明任务内部的分段数。可在“调整批大小”中比较 33 个区间。',
+    '计量值是各电路的有效行数与宽度乘积之和。实际证明还涉及填充、查询和聚合。',
+    '宽行和双行使用同一个程序，指令数相同。两者对同一次混合使用不同的约束布局。',
+    sample+'耗时含应用证明和聚合，未计前缀包装与最终合并。8 至 64 块的区间均从 1,025 开始。'][m];
+}
+function show(){
+ const k=chooser.value, sliding=k==='sweep', n=sizes[Number(size.value)];
+ const overview=k==='overview';
+ plot.classList.toggle('overview',overview);
+ document.querySelector('.ctrl').hidden=overview;
+ document.querySelector('div.key').hidden=overview;
+ get('overkey').hidden=!overview;get('explain').hidden=!overview;
+ if(overview){compare();return}
+ const tree=k==='tree';
+ const metric=tree?3:(sliding||(!timed(k)&&preferred===3))?0:preferred;
+ const data=sliding?Object.fromEntries(Object.entries(sweep[n]).map(([a,count])=>[a,[count,null,null,null,0]])):rows[k];
+ get('batch').textContent=n+' 块 · 1025–'+(1024+n);
+ size.setAttribute('aria-valuetext',n+' 个区块');
+ document.querySelector('.scroller').hidden=!sliding;
+ const baseline=data.base&&data.base[metric];
+ const backups=['base','sha'];
+ const haveRef=backups.some(a=>data[a]&&data[a][metric]!=null);
+ get('reference').hidden=sliding;
+ document.querySelector('.check').hidden=!haveRef;
+ get('refKey').hidden=!haveRef||!control.checked;
+ const fmt=v=>metric===0?String(v)+' 段':metric===1?v.toFixed(2)+' 百万单元':metric===2?(v/1e6).toFixed(3)+' 百万条':v.toFixed(1)+' 秒';
+ get('reference').textContent=baseline?'原版软件为 '+fmt(baseline):'仅比较已测的加速配置';
+ if(metric===3&&baseline)get('reference').textContent='原版软件用时 '+fmt(baseline);
+ buttons.forEach(b=>{b.setAttribute('aria-pressed',String(Number(b.dataset.id)===metric));b.disabled=tree?Number(b.dataset.id)!==3:sliding?Number(b.dataset.id)!==0:Number(b.dataset.id)===3&&!timed(k);b.style.opacity=b.disabled?'.4':'1'});
+ const arms=Object.keys(labels).filter(a=>data[a]&&data[a][metric]!=null&&(control.checked||!backups.includes(a)));
+ const max=Math.max(...arms.map(a=>data[a][metric]));
+ document.getElementById('unit').textContent=tree?'锚定证明合计（秒）':['VM 分段数','百万 trace 单元','百万条指令','聚合后证明耗时（秒）'][metric];
+ plot.replaceChildren();
+ for (const a of arms){
+  const v=data[a], val=v[metric];
+  const wrap=document.createElement('div');wrap.className='row';
+  const suffix=metric===3&&v[4]>1?' · '+v[4]+' 次，范围 '+v[5].toFixed(1)+'–'+v[6].toFixed(1)+' 秒':'';
+  const display=metric===0?String(val):metric===1?val.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}):metric===2?(val/1e6).toFixed(3):val.toFixed(1)+' s';
+  const col=['base','sha'].includes(a)?'var(--muted-foreground,GrayText)':['romix','blockmix','full','split'].includes(a)?'var(--chart-1,#4476cb)':'var(--chart-2,#00847b)';
+  wrap.innerHTML='<span class="name"></span><div class="rail"><div class="bar"></div></div><span class="out"></span>';
+  wrap.querySelector('.name').textContent=labels[a];wrap.querySelector('.out').textContent=display;
+  const bar=wrap.querySelector('.bar');bar.style.width=(100*val/max)+'%';bar.style.background=col;
+  const speedup=metric===3&&baseline&&!backups.includes(a)?' · 原版耗时为其 '+(baseline/val).toFixed(2)+' 倍':'';
+  const breakdown=tree?' · 前缀包装、新块、合并分别为 '+v[7].map(t=>t.toFixed(1)).join('、')+' 秒':'';
+  wrap.title=labels[a]+' · '+display+suffix+speedup+breakdown;wrap.setAttribute('aria-label',wrap.title);plot.append(wrap);
+ }
+ const counts=arms.map(a=>data[a][4]);
+ const repeat=counts.every(n=>n===1)?'每项 1 次。':counts.every(n=>n===counts[0])?'各测 '+counts[0]+' 次，取中位数。':'有多次记录的项目取中位数，悬停可查看范围。';
+ document.getElementById('method').textContent=tree?'各测 1 次。合计包括验证并包装既有的 1,034,383 前缀证明、证明新块和最终合并。悬停可查看分项。未计 SDK 启动或独立验证。':sliding?'每组从主网 1,025 起连续验证。横条为 4 GiB 预算下的实际 VM 分段数。可选 3 到 32 块，以及 64、128、256 块。':metric===3?repeat+'只显示已生成并验证证明的配置。包含应用证明和聚合，启动与验证另计。'+(k==='parent'?'':'区间证明不含前缀包装与最终合并。'):['分段由相同的 4 GiB trace 预算决定。分段少通常可以减少聚合工作量。','SDK 逐项累加 trace 高度增量与宽度的乘积。实际证明还需要填充、查询和聚合。','RV32IM 与扩展指令都按调用计数。不同指令的证明开销差异很大。'][metric];
+}
+control.addEventListener('change',show);
+size.addEventListener('input',show);
+chooser.addEventListener('change',show);
+buttons.forEach(b=>b.addEventListener('click',()=>{preferred=Number(b.dataset.id);show()}));
+show();
+</script>
+</body>
+</html>

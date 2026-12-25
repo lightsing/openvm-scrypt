@@ -1,0 +1,8 @@
+   Compiling scrypt-lab v0.1.0 (.)
+    Finished `release` profile [optimized] target(s) in 1.92s
+     Running unittests src/main.rs (target/release/deps/scrypt_lab-a105cc3e8dd6cf89)
+
+running 1 test
+test input::native_vectors_match_openssl ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

@@ -1,0 +1,14 @@
+air,guestsha_minus_internal,width,cost_per_header
+ControllerAir,-1,952,-952
+RomixRequestAir,1,596,596
+Sha2MainAir<Sha256Config>,17,284,4828
+"VmAirWrapper<Rv32BaseAluAdapterAir, BaseAluCoreAir<4, 8>",2954,36,106344
+"VmAirWrapper<Rv32BaseAluAdapterAir, LessThanCoreAir<4, 8>",210,37,7770
+"VmAirWrapper<Rv32BaseAluAdapterAir, ShiftCoreAir<4, 8>",516,53,27348
+"VmAirWrapper<Rv32BranchAdapterAir, BranchEqualCoreAir<4>",631,26,16406
+"VmAirWrapper<Rv32BranchAdapterAir, BranchLessThanCoreAir<4, 8>",459,32,14688
+"VmAirWrapper<Rv32CondRdWriteAdapterAir, Rv32JalLuiCoreAir>",121,18,2178
+"VmAirWrapper<Rv32JalrAdapterAir, Rv32JalrCoreAir>",236,28,6608
+"VmAirWrapper<Rv32LoadStoreAdapterAir, LoadStoreCoreAir<4>",4003,41,164123
+"VmAirWrapper<Rv32MultAdapterAir, MultiplicationCoreAir<4, 8>",5,31,155
+"VmAirWrapper<Rv32RdWriteAdapterAir, Rv32AuipcCoreAir>",118,20,2360

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rdoge 在 OpenVM 2.1 的双入口实测</title>
+<style>
+:root{color-scheme:light dark;--ink:var(--foreground,CanvasText);--dim:var(--muted-foreground,GrayText);--edge:var(--border,color-mix(in srgb,CanvasText 15%,transparent));--hot:var(--chart-1,#148778);--other:var(--chart-2,#6789bf);--mut:color-mix(in srgb,var(--ink) 6%,transparent);--mono:var(--font-mono,ui-monospace,monospace)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.55 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit}
+.controls,.keys,.line,.summary{display:flex;align-items:center;gap:8px}
+.controls{flex-wrap:wrap;justify-content:space-between;gap:8px 12px}
+select{border:1px solid var(--edge);border-radius:8px;min-width:0;max-width:100%;background:var(--card,Canvas);padding:6px 9px;font-size:13px}
+.switch{display:flex;gap:3px;border-radius:8px;background:var(--mut);padding:3px}
+button{border:0;cursor:pointer;background:transparent;padding:0}
+.switch button{padding:4px 10px;border-radius:6px;font-size:12px;color:var(--dim)}
+.switch [aria-pressed=true]{background:var(--card,Canvas);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0001}
+:focus-visible{outline:2px solid var(--ring,var(--hot));outline-offset:2px}
+.keys{min-height:19px;margin:13px 0 5px;flex-wrap:wrap;font-size:12px;color:var(--dim);gap:5px 14px}
+.keys span{display:flex;gap:5px;align-items:center}
+.dot{width:9px;height:9px;display:inline-block;border-radius:3px}
+.caption{margin-left:auto}
+.line{width:100%;height:39px;gap:10px;text-align:left;border-radius:5px}
+.line:hover{background:var(--mut)}
+.line[aria-pressed=true] .name{font-weight:680;text-decoration:underline;text-decoration-color:var(--hot);text-underline-offset:4px;text-decoration-thickness:2px}
+.name{flex:0 0 118px;font-size:13px;line-height:1.3}
+.bar{flex:1;display:flex;height:16px;overflow:hidden;background:var(--mut);border-radius:4px;min-width:10px}
+.app{background:var(--hot)}
+.rest{background:var(--other)}
+.value,.seg{font:12px var(--mono);text-align:right;white-space:nowrap}
+.value{flex:0 0 66px;font-weight:600}
+.seg{flex:0 0 47px;color:var(--dim)}
+.detail{margin-top:12px;border-top:1px solid var(--edge);padding-top:11px}
+.summary{gap:5px 14px;flex-wrap:wrap;line-height:1.5}
+.metric{font-size:12px;color:var(--dim)}
+strong{font-weight:630}
+#about{font-size:13px;margin:5px 0}
+footer{font-size:11.5px;color:var(--dim);line-height:1.65}
+code{font-family:var(--mono);font-size:.93em}
+@media(max-width:510px){.controls{gap:6px}.controls select{width:100%}.switch{width:100%}.switch button{flex:1;padding:4px 2px}.line{gap:6px;height:40px}.name{flex-basis:86px;font-size:12px}.bar{height:13px}.value{font-size:11px;flex-basis:58px}.seg{flex-basis:36px;font-size:11px}.keys{gap:5px 8px;font-size:11px;margin-top:10px}.summary{gap:5px 10px}.caption{display:none}}
+.sha{margin-bottom:20px;border-bottom:1px solid var(--edge);padding-bottom:17px}
+.sha .controls{justify-content:space-between;gap:7px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 10% minmax(0,1fr);grid-template-rows:1fr 1fr;gap:8px 0;margin:14px 0 9px}
+.node{display:flex;flex-direction:column;justify-content:center;background:var(--mut);border-radius:var(--radius,10px);font-size:13px;min-height:62px;padding:12px 16px;overflow-wrap:anywhere}
+.node strong{font-weight:620}
+.node span{font-size:12px;color:var(--dim);line-height:1.5}
+.node:nth-child(1){grid-area:1/1/2/2}
+.node:nth-child(2){grid-area:2/1/3/2}
+#links{grid-area:1/2/3/3;width:100%;height:100%;color:var(--dim);align-self:stretch;min-height:0}
+#destinations{grid-area:1/3/3/4;display:grid;gap:8px}
+#destinations .node{grid-area:auto;background:color-mix(in srgb,var(--other) 11%,transparent)}
+#destinations .node.only{min-height:100%;text-align:center}
+.node .sum{font:600 18px/1.55 var(--mono);letter-spacing:-.4px;color:var(--ink)}
+#padnote{font-size:12px;color:var(--dim);margin:0}
+#padnote b{color:var(--ink);font-weight:600;white-space:nowrap}
+@media(max-width:510px){.node{padding:10px 9px;font-size:12px}.node span{font-size:11px}
+.node .sum{font-size:14px}.keys .caption{display:none}.sha{margin-bottom:15px}.flow{margin:10px 0}}
+[hidden]{display:none!important}
+.toolbar{margin-bottom:12px}
+#case{max-width:100%}
+#padnote,#attribution{font-size:12px;line-height:1.7;text-wrap:pretty}
+#padnote{margin-top:8px}
+#attribution{color:var(--dim)}
+#attribution b{color:var(--ink);font-weight:600}
+.sha{padding-bottom:13px;margin-bottom:14px}
+.keys{margin-top:10px}
+.name{flex-basis:134px}
+.bar{border-radius:4px}
+.line[aria-pressed=true] .bar{outline:1px solid color-mix(in srgb,var(--hot) 26%,transparent);outline-offset:2px}
+.summary{font-size:13px}
+.node{padding:14px 16px}
+#destinations .node.only{gap:3px}
+#meter{display:flex;gap:9px;align-items:center;justify-content:space-between;font-size:12px;color:var(--dim);flex-wrap:wrap}
+@media(max-width:510px){.name{flex-basis:98px}.node{padding:10px 9px}.node strong{line-height:1.45}.node span{line-height:1.6}.node .sum{font-size:15px}#attribution{width:100%}.toolbar{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<div class="controls toolbar">
+<select id="case" aria-label="选择区块或单项测试"></select>
+<div class="switch" role="group" id="experiments" aria-label="选择对照">
+<button data-family="paired" aria-pressed="true">同一 VM 对照</button>
+<button data-family="layout" aria-pressed="false">比较电路布局</button>
+</div></div>
+<section id="sha" class="sha" aria-label="两路 SHA-256 压缩请求">
+<div class="flow" aria-live="polite">
+<div class="node"><strong>其他 guest 逻辑</strong><span id="guest-count"></span></div>
+<div class="node"><strong id="source"></strong><span id="pow-count"></span></div>
+<svg viewBox="0 0 80 160" preserveAspectRatio="none" id="links" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path id="routes" vector-effect="non-scaling-stroke"/><path id="arrows" vector-effect="non-scaling-stroke"/></g></svg>
+<div id="destinations"></div></div>
+<p id="padnote"></p></section>
+<div id="meter" hidden>
+<span>这个样本只有执行计量</span>
+<div class="switch" role="group" aria-label="选择压缩实例">
+<button data-air="unified" aria-pressed="true">共用压缩电路</button>
+<button data-air="fused" aria-pressed="false">分别注册</button>
+</div></div>
+<section id="timed">
+<div class="controls">
+<span id="attribution"></span>
+<div class="switch" aria-label="证明阶段" role="group">
+<button data-mode="total" aria-pressed="true">总耗时</button>
+<button data-mode="app" aria-pressed="false">应用证明</button>
+<button data-mode="agg" aria-pressed="false">递归聚合</button>
+</div></div>
+<div id="keys" class="keys"></div>
+<div id="chart" aria-label="各方案的证明耗时，点选一行查看电路布局"></div>
+<div class="detail" aria-live="polite">
+<div class="summary" id="summary"></div>
+<p id="about"></p>
+</div>
+</section>
+<footer id="note"></footer>
+<script>
+const data=/*DATA*/{};
+const sha=/*SHA*/{};
+const cases=[
+ ["1025","1 块 · 高度 1,025"],["1025-1032","8 块 · 1,025 至 1,032"],
+ ["1025-1088","64 块 · 1,025 至 1,088"],["1034384","AuxPoW · 高度 1,034,384"],
+ ["probe","父头 · 保留 rdoge 工作区"],["bare","父头 · 最小完整入口"],
+ ["mixed","交错调用 · Salsa → scrypt → Salsa"],["external","外部 Salsa · 4,096 次"],
+ ["reuse","其他参数 · N=16, r=2, p=2"],
+ ["1025-1026","2 块 · 1,025 至 1,026"],["1025-1028","4 块 · 1,025 至 1,028"],
+ ["1025-1037","13 块 · 1,025 至 1,037"],["1025-1040","16 块 · 1,025 至 1,040"],
+ ["1025-1056","32 块 · 1,025 至 1,056"],["168","1 块 · 高度 168"],
+ ["8193","1 块 · 高度 8,193"],["37-38","2 块 · 高度 37–38"]];
+const variants={
+ internal:["完整 SCRYPT","每个头只发一条 SCRYPT。两次 PBKDF2 都在控制器中完成，直接请求 17 次 SHA-256 压缩。"],
+ guestsha:["ROMix ＋ SHA2","每个头执行一条 ROMIX。guest 中的 PBKDF2 通过已有的 SHA2 接口发出 17 条 SHA-256 压缩指令。"],
+ unified:["融合＋共用 SHA","每个 BlockMix 行完成两次 Salsa。普通 SHA-256 和 scrypt 内部的请求共用一份压缩电路。"],
+ fused:["融合 BlockMix","内部两次 Salsa 在一行完成。独立 Salsa 入口使用第一个结果，每次调用占一个宽行。"],
+ shared:["独立 Salsa 核","ROMix 与独立指令共用一份 Salsa 计算电路。每个 scrypt 产生 4,096 条内部总线请求。"],
+ dual:["两份 Salsa 核","两个入口分别注册运算电路，复用 Rust 实现。没有单独调用时，外部 Salsa 电路没有有效行。"],
+ full:["仅完整指令","单入口对照。每个头执行一条 SCRYPT，每行完成两次 Salsa，未开放独立指令。"],
+ alu8:["Salsa ＋ XOR","每个头在 guest 中调用 4,096 次 Salsa、4,096 次 XOR256 和 17 次 SHA-256 压缩。"]};
+const el=id=>document.getElementById(id), all=q=>document.querySelectorAll(q);
+const num=n=>n.toLocaleString("en-US"), fmt=n=>n.toFixed(2)+" s";
+const picker=el("case"), pair=["internal","guestsha"];
+const layouts=Object.keys(variants).filter(k=>!pair.includes(k));
+for(const [k,t] of cases)if(data[k]||sha[k])picker.add(new Option(t+(data[k]?"":" · 仅计量"),k));
+let family="paired", mode="total", chosen="internal";
+const pressed=(key,value)=>all("[data-"+key+"]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[key]===value)));
+function flow(s,d){
+ el("sha").hidden=!s;
+ if(!s)return;
+ const g=s.g,i=s.i,outer=chosen==="guestsha"||chosen==="alu8";
+ const one=outer||chosen==="unified"||chosen==="internal";
+ const split=s[chosen]||s.dual;
+ const rounded=(d&&d.sha_padded_rows)||(one?s.pooled:split[0]+split[1]);
+ const partitions=d?d.segments:s.segments;
+ el("guest-count").textContent=num(g)+" 条 SHA-256 指令";
+ el("source").textContent=outer?"PBKDF2 · guest":"SCRYPT 控制器";
+ el("pow-count").textContent=num(i)+(outer?" 条 SHA-256 指令":" 次内部压缩");
+ el("routes").setAttribute("d",one?"M0 38 H19 Q28 38 28 48 V70 Q28 80 39 80 H72 M0 122 H19 Q28 122 28 112 V90 Q28 80 39 80":"M0 38 H72 M0 122 H72");
+ el("arrows").setAttribute("d",one?"M63 73 L72 80 L63 87":"M63 31 L72 38 L63 45 M63 115 L72 122 L63 129");
+ const height=(a,b)=>'<span>'+num(a*17)+' 行 → '+num(b)+' 行</span>';
+ const box=(name,a,b)=>'<div class="node"><strong>'+name+'</strong>'+height(a,b)+'</div>';
+ el("destinations").innerHTML=one?'<div class="node only"><strong>一份 SHA-256 压缩电路</strong><span class="sum">'+num(g+i)+' 次压缩</span>'+height(g+i,rounded)+'</div>':box("guest 压缩电路",g,split[0])+box("内部压缩电路",i,split[1]);
+ let note="每次压缩占 17 行。"+(partitions>1?"分 "+partitions+" 段补齐。":"");
+ if(pair.includes(chosen)){
+  note+="两条路径都要验证 <b>"+num(g+i)+" 次压缩</b>。完整指令让整段程序少执行 <b>"+num(s.saving)+" 条 guest 指令</b>。";
+ }else if(chosen==="fused"||chosen==="unified"){
+  note+="按二次幂补齐后，共用需 <b>"+num(s.pooled)+" 行</b>，分别注册需 <b>"+num(s.gPad+s.iPad)+" 行</b>。";
+ }else{
+  note+="当前布局共 <b>"+num((g+i)*17)+" 个有效行</b>，按分段和压缩实例补齐后为 <b>"+num(rounded)+" 行</b>。";
+ }
+ el("padnote").innerHTML=note;
+}
+function detail(set){
+ const d=set[chosen],v=variants[chosen];
+ const range=d.runs>1?d.runs+" 次，总耗时范围 "+d.min_s.toFixed(2)+"–"+fmt(d.max_s):"单次测量";
+ el("summary").innerHTML="<strong>"+v[0]+"</strong><span class=metric>"+range+"</span><span class=metric>"+num(d.insns)+" 条 guest 指令</span><span class=metric>首层聚合 "+fmt(d.first_agg_s)+"</span>";
+ const special={
+   mixed:"按 Salsa → SCRYPT → Salsa 的顺序执行，两个外部结果都与 RFC 7914 核对。",
+   external:"通过独立入口执行 4,096 次 Salsa，未调用完整 SCRYPT。",
+   reuse:"通过 256 次独立 Salsa 计算另一组 scrypt 参数，摘要与 OpenSSL 核对。",
+   bare:"直接调用一次完整 SCRYPT，省去软件版 128 KiB 工作区的分配。"
+ };
+ el("about").textContent=special[picker.value]||v[1];
+ pressed("arm",chosen);
+ flow(sha[picker.value],d);
+}
+function draw(){
+ const k=picker.value,set=data[k],s=sha[k];
+ const hasPair=!!(set&&pair.some(a=>set[a]));
+ const compare=hasPair&&layouts.some(a=>set[a]);
+ const paired=hasPair&&(!compare||family==="paired");
+ el("experiments").hidden=!compare;
+ el("timed").hidden=!set;
+ el("meter").hidden=!!set;
+ pressed("family",paired?"paired":"layout");
+ if(!set){
+  el("chart").replaceChildren();
+  if(!["unified","fused"].includes(chosen))chosen="unified";
+  pressed("air",chosen); flow(s,null);
+  el("note").textContent="行数只统计 SHA-256 压缩电路。没有用计量数据推算时间。";
+  return;
+ }
+ const order=(paired?pair:layouts).filter(a=>set[a]);
+ if(!order.includes(chosen))chosen=order[0];
+ el("attribution").innerHTML=paired?"<b>同一可执行程序和验证密钥</b>":"<b>各布局使用各自的验证密钥</b>";
+ const key={total:"prove_s",app:"app_s",agg:"aggregate_s"}[mode];
+ const max=Math.max(...order.map(a=>set[a][key]));
+ const legend=(color,t)=>'<span><i class="dot" style="background:var(--'+color+')"></i>'+t+'</span>';
+ el("keys").innerHTML=(mode==="total"?legend("hot","应用证明")+legend("other","聚合及其他"):mode==="app"?legend("hot","应用证明"):legend("other","全部聚合层"))+'<span class="caption">点选方案查看请求路径</span>';
+ el("chart").replaceChildren();
+ order.forEach(a=>{
+   const d=set[a], v=variants[a], b=document.createElement("button");
+   b.className="line";b.dataset.arm=a;
+   const main=mode==="agg"?0:d.app_s, rest=Math.max(0,d[key]-main);
+   b.title=a+" · "+v[1];
+   b.innerHTML='<span class="name">'+v[0]+'</span><span class="bar" aria-hidden="true"><i class="app" style="width:'+100*main/max+'%"></i><i class="rest" style="width:'+100*rest/max+'%"></i></span><span class="value">'+fmt(d[key])+'</span><span class="seg">'+d.segments+" 段</span>";
+   b.onclick=()=>{chosen=a;detail(set)}; el("chart").append(b);
+ });
+ detail(set);
+ el("note").textContent="OpenVM 2.1 · M3 Pro · CPU 4 线程。重复测量取中位数，耗时不含初始化和验证。"+(k==="1034384"?" 含 6,235 个回溯头，未计后续证明树合并。":"");
+}
+picker.onchange=draw;
+all("[data-family]").forEach(b=>b.onclick=()=>{family=b.dataset.family;draw()});
+all("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;pressed("mode",mode);draw()});
+all("[data-air]").forEach(b=>b.onclick=()=>{chosen=b.dataset.air;draw()});
+draw();
+</script></body></html>

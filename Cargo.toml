@@ -1,0 +1,60 @@
+[workspace]
+members = ["extension", "guest", "intrinsic"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+openvm-circuit = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-circuit-derive = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-circuit-primitives = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-circuit-primitives-derive = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-instructions = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-rv32-adapters = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-rv32im-circuit = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-sdk = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false, features = ["parallel"] }
+openvm-sdk-config = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-transpiler = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-algebra-circuit = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-ecc-circuit = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-verify-stark-host = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+openvm-stark-backend = { git = "https://github.com/openvm-org/stark-backend.git", tag = "v2.1.0", default-features = false }
+openvm-stark-sdk = { git = "https://github.com/openvm-org/stark-backend.git", tag = "v2.1.0", default-features = false, features = ["cpu-backend"] }
+serde = { version = "1", features = ["derive"] }
+rdoge-interfaces = { path = "../rdoge/crates/interfaces" }
+rdoge-consensus = { path = "../rdoge/crates/consensus" }
+rdoge-openvm = { path = "../rdoge/integrations/openvm", default-features = false }
+doge-utreexo-core = { git = "https://github.com/lightsing/doge-utreexo.git", rev = "fc3dafe01be7c75a022f52734d5291c79ff18ce5" }
+
+[package]
+name = "scrypt-lab"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rdoge-interfaces.workspace = true
+rdoge-consensus.workspace = true
+rdoge-openvm.workspace = true
+rdoge-utreexo = { path = "../rdoge/integrations/doge-utreexo", default-features = false }
+doge-utreexo-core.workspace = true
+openvm-scrypt = { path = "extension" }
+openvm-sdk.workspace = true
+openvm-sdk-config.workspace = true
+openvm-stark-backend.workspace = true
+openvm-stark-sdk.workspace = true
+openvm-transpiler.workspace = true
+openvm-algebra-circuit.workspace = true
+openvm-ecc-circuit.workspace = true
+openvm-verify-stark-host.workspace = true
+openvm-verify-stark-circuit = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", default-features = false }
+serde_json = "1"
+hex = "0.4"
+bitcode = { version = "0.6", features = ["serde"] }
+tracing = "0.1"
+tracing-subscriber = "0.3"

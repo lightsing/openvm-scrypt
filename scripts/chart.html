@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rdoge · OpenVM 2.1 CPU 实测</title>
+<style>
+:root { color-scheme:light dark; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--foreground,CanvasText); font:14px/1.5 var(--font-sans,system-ui,sans-serif); }
+header,nav,.top,.row,.key,.ctrl,.check,.scroller {display:flex;align-items:center}
+[hidden] {display:none!important}
+.ctrl {margin-top:8px;min-height:27px;gap:10px;justify-content:space-between;font-size:12px}
+.check {gap:5px;white-space:nowrap;cursor:pointer}
+input {accent-color:var(--chart-2,#00847b);cursor:pointer}
+.scroller {gap:8px;flex:1}
+.scroller input {min-width:60px;width:100%}
+#batch {font-variant-numeric:tabular-nums;font-weight:550;min-width:124px;white-space:nowrap}
+#reference {font-variant-numeric:tabular-nums}
+#refKey {display:flex}
+#reference b {color:var(--foreground,CanvasText)}
+header {justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+nav {gap:2px;background:var(--secondary,color-mix(in srgb,CanvasText 6%,Canvas));padding:3px;border-radius:var(--radius,7px)}
+button,select {font:inherit;color:inherit;cursor:pointer;border:0;background:transparent}
+button {font-size:13px;border-radius:calc(var(--radius,7px) - 2px);padding:5px 12px;white-space:nowrap}
+button[aria-pressed=true] {background:var(--card,Canvas);box-shadow:0 1px 3px color-mix(in srgb,var(--foreground,CanvasText) 15%,transparent);font-weight:600}
+select {max-width:100%;border:1px solid var(--border,color-mix(in srgb,CanvasText 20%,Canvas));border-radius:var(--radius,7px);padding:6px 8px;background:var(--card,Canvas)}
+option {color:var(--foreground,CanvasText);background:var(--card,Canvas)}
+button:focus-visible,select:focus-visible {outline:2px solid var(--ring,Highlight);outline-offset:2px}
+.top,.key,footer {color:color-mix(in srgb,var(--foreground,CanvasText) 72%,var(--background,Canvas));font-size:12px}
+.top {justify-content:space-between;gap:6px}
+.top span:last-child {text-align:right}
+#plot {height:338px;display:flex;flex-direction:column;justify-content:space-evenly;margin:4px 0}
+.row {gap:10px;min-height:30px}
+.name {font-size:13px;flex:0 0 144px;white-space:nowrap}
+.rail {flex:1;position:relative;height:13px;background:color-mix(in srgb,var(--foreground,CanvasText) 5%,transparent);border-radius:3px}
+.bar {position:absolute;height:100%;min-width:2px;left:0;top:0;background:var(--chart-2,#00847b);border-radius:3px}
+.out {text-align:right;flex:0 0 97px;font-variant-numeric:tabular-nums;font-size:13px}
+.key {gap:12px;flex-wrap:wrap;border-top:1px solid var(--border,color-mix(in srgb,CanvasText 15%,Canvas));padding-top:9px}
+.key span {display:flex;align-items:center;gap:5px}
+.dot {display:inline-block;width:9px;height:9px;border-radius:2px}
+footer {margin-top:8px;min-height:36px}
+details {font-size:12px;line-height:1.6} summary {cursor:pointer;font-weight:550}
+details p {margin:6px 0} details p:last-child {margin-bottom:0}
+#plot.overview {height:346px;display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;grid-template-rows:30px repeat(7,1fr);margin:10px 0 4px}
+.compare {display:grid;grid-template-columns:1.04fr repeat(3,1fr);column-gap:22px;align-items:center;border-top:1px solid var(--border,color-mix(in srgb,CanvasText 11%,Canvas))}
+.compare.hdr {border-top:0;font-size:12px;font-weight:550}
+.compare.hdr span:not(:first-child) {text-align:right}
+.compare button {text-align:left;font-size:13px;padding:3px 0;border-radius:2px}
+.compare button:hover {text-decoration:underline}
+.compare button::after {content:" ›";opacity:.6}
+.mark {font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.mark .rail {height:5px;margin-top:3px}
+.mark.best {font-weight:650}
+.mark .bar {border-radius:2px}
+#explain {font-size:12px;line-height:1.6;margin-top:8px;color:color-mix(in srgb,var(--foreground,CanvasText) 74%,var(--background,Canvas))}
+@media (max-width:525px) {
+.compare {grid-template-columns:1.15fr repeat(3,1fr);column-gap:10px}
+.compare button,.mark {font-size:12px}
+.compare.hdr {font-size:11px}
+#explain {font-size:11px}
+.long {display:none}
+header {flex-direction:column;align-items:stretch}
+nav button {flex:1; padding:5px 4px}
+.row {gap:6px}.name {flex-basis:110px;font-size:12px}.out {flex-basis:74px;font-size:12px}
+.key {gap:9px;font-size:11px}.top {font-size:11px}.rail{height:12px}
+}
+</style>
+</head>
+<body>
+<header>
+<select id="input" aria-label="选择区块或区间"></select>
+<nav aria-label="比较指标">
+<button data-id="3" aria-pressed="true">证明秒数</button>
+<button data-id="0" aria-pressed="false">分段数</button>
+<button data-id="1" aria-pressed="false">计量成本</button>
+<button data-id="2" aria-pressed="false">指令数</button>
+</nav>
+</header>
+<div class="top"><span id="unit"></span><span>OpenVM 2.1 · M3 Pro · 证明用 4 线程</span></div>
+<div id="explain" hidden>每行单独缩放，最小值加粗。点击左边的样本可查看所有方案。</div>
+<div class="ctrl">
+ <span id="reference"></span>
+ <label class="check"><input type="checkbox" id="controls">显示软件对照</label>
+ <label class="scroller" hidden><span id="batch"></span><input type="range" id="size" min="0" max="32" step="1" value="7" aria-label="选取连续区块数量"></label>
+</div>
+<section id="plot" aria-live="polite" aria-label="区块输入相同，条形越短越好"></section>
+<div class="key">
+<span id="refKey"><i class="dot" style="background:var(--muted-foreground,GrayText)"></i>软件或 SHA 对照</span>
+<span><i class="dot" style="background:var(--chart-2,#00847b)"></i>Salsa 系列</span>
+<span><i class="dot" style="background:var(--chart-1,#4476cb)"></i>BlockMix、ROMix 与 scrypt</span>
+</div>
+<div id="overkey" class="key" hidden>
+<span><i class="dot" style="background:var(--chart-2,#00847b)"></i>八轮 Salsa + ALU256</span>
+<span><i class="dot" style="background:var(--chart-1,#4476cb)"></i>完整 scrypt 宽行</span>
+<span><i class="dot" style="background:var(--chart-4,#9160ba)"></i>完整 scrypt 双行</span>
+</div>
+<footer id="method"></footer>
+<details><summary>这些指令能复用到哪里</summary>
+<p><b>四轮</b>可组合出 Salsa20/8、/12、/20。<b>八轮</b>带输入 XOR 和前馈，适用于不同参数的 scrypt。<b>BlockMix</b> 合并两次八轮运算，固定 r=1。<b>ROMix</b> 进一步把 1,024 项查表放进电路，固定 N 和 r。<b>完整 scrypt</b> 接收 80 字节区块头，内部完成两次 PBKDF2 和中间的 ROMix。宽行版每行验证一次 BlockMix，双行版每行验证一次 Salsa20/8，两者使用相同的指令和 ELF。以上指令都不能直接执行 ChaCha。</p>
+<p><b>Int256</b> 启用 OpenVM 全部 256 位整数指令。<b>ALU256</b> 只启用其中的加、减、异或、与和或。相同轮数的两种配置使用同一份 guest ELF。</p>
+</details>
+<script>
+const rows=/*DATA*/{};
+const sweep=/*SWEEP*/{};
+const sizes=Object.keys(sweep).map(Number).sort((a,b)=>a-b);
+const get=id=>document.getElementById(id);
+const control=get('controls'),size=get('size');
+const labels={base:'原版软件',sha:'仅优化 PBKDF2',perm4:'四轮 + Int256',alu4:'四轮 + ALU256',salsa:'Salsa20/8',wide:'八轮 + Int256',alu8:'八轮 + ALU256',blockmix:'BlockMix (r=1)',romix:'ROMix (1024, 1)',full:'scrypt · 宽行',split:'scrypt · 双行'};
+const cases={'tree':'锚定证明 · 1,034,384','1025-1088':'连续 64 块 · 1,025–1,088','1025-1037':'连续 13 块 · 1,025–1,037','parent':'单个 AuxPoW 父头','37-38':'早期区块 37–38','1034384':'主网 1,034,384 · AuxPoW','1025-1032':'连续 8 块 · 1,025–1,032','1025-1028':'连续 4 块 · 1,025–1,028','1025-1040':'连续 16 块 · 1,025–1,040','1025-1056':'连续 32 块 · 1,025–1,056','168':'主网 168','1025':'主网 1,025','1025-1026':'主网 1,025–1,026','8193':'主网 8,193'};
+const order=['1025-1032','1025-1037','1025-1088','parent','1034384','tree','37-38','1025-1028','1025-1040','1025-1056','168','1025','1025-1026','8193'];
+let preferred=3;
+const chooser=document.getElementById('input'), plot=document.getElementById('plot');
+const buttons=[...document.querySelectorAll('button')];
+const timed=id=>Object.values(rows[id]).some(v=>v[3]!=null);
+for (const k of order.filter(id=>id in rows)) {
+  const opt=document.createElement('option');opt.value=k;opt.textContent=cases[k]+(timed(k)?'':' · 仅计量');chooser.append(opt);
+}
+if(sizes.length){
+  const opt=new Option('调整批大小 · 3–256 块','sweep');
+  chooser.add(opt,Math.min(6,chooser.length));
+  size.max=String(sizes.length-1);
+  size.value=String(Math.max(0,sizes.indexOf(256)));
+}
+const overviewCases=[['parent','单个父头'],['1025','1,025 单块'],['37-38','37–38 两块'],['1025-1032','连续 8 块'],['1025-1037','连续 13 块'],['1025-1088','连续 64 块'],['1034384','1,034,384']];
+const focus=['alu8','full','split'];
+const colors=['var(--chart-2,#00847b)','var(--chart-1,#4476cb)','var(--chart-4,#9160ba)'];
+if (overviewCases.every(([k])=>focus.every(a=>rows[k]&&rows[k][a]))) {
+  chooser.add(new Option('选型总览 · 7 组样本','overview'),0);
+  chooser.value='overview';
+}
+function compare(){
+  const m=preferred;
+  buttons.forEach(b=>{b.setAttribute('aria-pressed',String(Number(b.dataset.id)===m));b.disabled=false;b.style.opacity='1'});
+  get('unit').textContent=['VM 分段数','百万 trace 单元','百万条指令','证明耗时（秒）'][m];
+  plot.replaceChildren();
+  const hdr=document.createElement('div');
+  hdr.className='compare hdr';
+  hdr.innerHTML='<span>任务</span><span>Salsa<span class="long">20/8</span> + ALU</span><span><span class="long">scrypt · </span>宽行</span><span><span class="long">scrypt · </span>双行</span>';
+  plot.append(hdr);
+  for (const [k,name] of overviewCases){
+    const values=focus.map(a=>rows[k][a][m]);
+    const valid=values.filter(v=>v!=null);
+    const max=Math.max(...valid), min=Math.min(...valid);
+    const g=document.createElement('div');g.className='compare';
+    const link=document.createElement('button');link.type='button';link.textContent=name;link.title=cases[k]+' · 查看各配置';
+    link.addEventListener('click',()=>{chooser.value=k;show();chooser.focus()});g.append(link);
+    values.forEach((v,i)=>{
+      const a=focus[i],mark=document.createElement('div');mark.className='mark';
+      if(v==null){mark.textContent='—';g.append(mark);return}
+      if(v===min&&min!==max)mark.classList.add('best');
+      const fmt=m===0?String(v):m===2?(v/1e6).toFixed(3):v.toFixed(m===3?1:2);
+      const suffix=m===3&&rows[k][a][4]>1?' · '+rows[k][a][4]+' 次，范围 '+rows[k][a][5].toFixed(1)+'–'+rows[k][a][6].toFixed(1)+' 秒':'';
+      mark.title=cases[k]+' · '+labels[a]+' · '+fmt+suffix;mark.setAttribute('aria-label',mark.title);
+      mark.textContent=fmt;
+      const rail=document.createElement('div'),bar=document.createElement('div');
+      rail.className='rail';bar.className='bar';bar.style.background=colors[i];bar.style.width=(100*v/max)+'%';
+      rail.append(bar);mark.append(rail);g.append(mark);
+    });
+    plot.append(g);
+  }
+  const count=focus.map(a=>rows['1025-1032'][a][4]);
+  const sample=count.every(x=>x===3)?'8 块取 3 次中位数，其余各测 1 次。':'只列出已完成的证明，重复测量取中位数。';
+  get('method').textContent=['4 GiB 的 trace 预算决定每个证明任务内部的分段数。可在“调整批大小”中比较 33 个区间。',
+    '计量值是各电路的有效行数与宽度乘积之和。实际证明还涉及填充、查询和聚合。',
+    '宽行和双行使用同一个程序，指令数相同。两者对同一次混合使用不同的约束布局。',
+    sample+'耗时含应用证明和聚合，未计前缀包装与最终合并。8 至 64 块的区间均从 1,025 开始。'][m];
+}
+function show(){
+ const k=chooser.value, sliding=k==='sweep', n=sizes[Number(size.value)];
+ const overview=k==='overview';
+ plot.classList.toggle('overview',overview);
+ document.querySelector('.ctrl').hidden=overview;
+ document.querySelector('div.key').hidden=overview;
+ get('overkey').hidden=!overview;get('explain').hidden=!overview;
+ if(overview){compare();return}
+ const tree=k==='tree';
+ const metric=tree?3:(sliding||(!timed(k)&&preferred===3))?0:preferred;
+ const data=sliding?Object.fromEntries(Object.entries(sweep[n]).map(([a,count])=>[a,[count,null,null,null,0]])):rows[k];
+ get('batch').textContent=n+' 块 · 1025–'+(1024+n);
+ size.setAttribute('aria-valuetext',n+' 个区块');
+ document.querySelector('.scroller').hidden=!sliding;
+ const baseline=data.base&&data.base[metric];
+ const backups=['base','sha'];
+ const haveRef=backups.some(a=>data[a]&&data[a][metric]!=null);
+ get('reference').hidden=sliding;
+ document.querySelector('.check').hidden=!haveRef;
+ get('refKey').hidden=!haveRef||!control.checked;
+ const fmt=v=>metric===0?String(v)+' 段':metric===1?v.toFixed(2)+' 百万单元':metric===2?(v/1e6).toFixed(3)+' 百万条':v.toFixed(1)+' 秒';
+ get('reference').textContent=baseline?'原版软件为 '+fmt(baseline):'仅比较已测的加速配置';
+ if(metric===3&&baseline)get('reference').textContent='原版软件用时 '+fmt(baseline);
+ buttons.forEach(b=>{b.setAttribute('aria-pressed',String(Number(b.dataset.id)===metric));b.disabled=tree?Number(b.dataset.id)!==3:sliding?Number(b.dataset.id)!==0:Number(b.dataset.id)===3&&!timed(k);b.style.opacity=b.disabled?'.4':'1'});
+ const arms=Object.keys(labels).filter(a=>data[a]&&data[a][metric]!=null&&(control.checked||!backups.includes(a)));
+ const max=Math.max(...arms.map(a=>data[a][metric]));
+ document.getElementById('unit').textContent=tree?'锚定证明合计（秒）':['VM 分段数','百万 trace 单元','百万条指令','聚合后证明耗时（秒）'][metric];
+ plot.replaceChildren();
+ for (const a of arms){
+  const v=data[a], val=v[metric];
+  const wrap=document.createElement('div');wrap.className='row';
+  const suffix=metric===3&&v[4]>1?' · '+v[4]+' 次，范围 '+v[5].toFixed(1)+'–'+v[6].toFixed(1)+' 秒':'';
+  const display=metric===0?String(val):metric===1?val.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}):metric===2?(val/1e6).toFixed(3):val.toFixed(1)+' s';
+  const col=['base','sha'].includes(a)?'var(--muted-foreground,GrayText)':['romix','blockmix','full','split'].includes(a)?'var(--chart-1,#4476cb)':'var(--chart-2,#00847b)';
+  wrap.innerHTML='<span class="name"></span><div class="rail"><div class="bar"></div></div><span class="out"></span>';
+  wrap.querySelector('.name').textContent=labels[a];wrap.querySelector('.out').textContent=display;
+  const bar=wrap.querySelector('.bar');bar.style.width=(100*val/max)+'%';bar.style.background=col;
+  const speedup=metric===3&&baseline&&!backups.includes(a)?' · 原版耗时为其 '+(baseline/val).toFixed(2)+' 倍':'';
+  const breakdown=tree?' · 前缀包装、新块、合并分别为 '+v[7].map(t=>t.toFixed(1)).join('、')+' 秒':'';
+  wrap.title=labels[a]+' · '+display+suffix+speedup+breakdown;wrap.setAttribute('aria-label',wrap.title);plot.append(wrap);
+ }
+ const counts=arms.map(a=>data[a][4]);
+ const repeat=counts.every(n=>n===1)?'每项 1 次。':counts.every(n=>n===counts[0])?'各测 '+counts[0]+' 次，取中位数。':'有多次记录的项目取中位数，悬停可查看范围。';
+ document.getElementById('method').textContent=tree?'各测 1 次。合计包括验证并包装既有的 1,034,383 前缀证明、证明新块和最终合并。悬停可查看分项。未计 SDK 启动或独立验证。':sliding?'每组从主网 1,025 起连续验证。横条为 4 GiB 预算下的实际 VM 分段数。可选 3 到 32 块，以及 64、128、256 块。':metric===3?repeat+'只显示已生成并验证证明的配置。包含应用证明和聚合，启动与验证另计。'+(k==='parent'?'':'区间证明不含前缀包装与最终合并。'):['分段由相同的 4 GiB trace 预算决定。分段少通常可以减少聚合工作量。','SDK 逐项累加 trace 高度增量与宽度的乘积。实际证明还需要填充、查询和聚合。','RV32IM 与扩展指令都按调用计数。不同指令的证明开销差异很大。'][metric];
+}
+control.addEventListener('change',show);
+size.addEventListener('input',show);
+chooser.addEventListener('change',show);
+buttons.forEach(b=>b.addEventListener('click',()=>{preferred=Number(b.dataset.id);show()}));
+show();
+</script>
+</body>
+</html>

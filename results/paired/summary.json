@@ -1,0 +1,344 @@
+{
+  "keys": {
+    "block": "33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484",
+    "probe": "4f0e6f6deb7a1a16e842871858d4e2f8549d1fee57f0d47fbb58da86e258295a"
+  },
+  "timings": [
+    {
+      "case": "1025",
+      "arm": "guestsha",
+      "runs": 3,
+      "insns": 266538,
+      "sha_active_rows": 2278,
+      "sha_padded_rows": 4096,
+      "cells": 17846759,
+      "segments": 1,
+      "prove_s": 44.889842208,
+      "min_s": 44.884416875,
+      "max_s": 45.211922375,
+      "app_s": 11.658721958,
+      "aggregate_s": 29.508120915999996,
+      "first_agg_s": 15.599355208,
+      "verify_ms": 12.8925,
+      "max_peak_gib": 8.819602221250534
+    },
+    {
+      "case": "1025",
+      "arm": "internal",
+      "runs": 3,
+      "insns": 257268,
+      "sha_active_rows": 2278,
+      "sha_padded_rows": 4096,
+      "cells": 17494307,
+      "segments": 1,
+      "prove_s": 45.053551667,
+      "min_s": 45.007628125,
+      "max_s": 45.237243875,
+      "app_s": 11.843244125,
+      "aggregate_s": 29.554311834,
+      "first_agg_s": 15.612020458,
+      "verify_ms": 12.970625,
+      "max_peak_gib": 9.165748164057732
+    },
+    {
+      "case": "1025-1032",
+      "arm": "guestsha",
+      "runs": 3,
+      "insns": 1317089,
+      "sha_active_rows": 8823,
+      "sha_padded_rows": 12288,
+      "cells": 107438338,
+      "segments": 2,
+      "prove_s": 80.541715875,
+      "min_s": 79.857189208,
+      "max_s": 80.652453958,
+      "app_s": 41.777356584,
+      "aggregate_s": 34.321197168000005,
+      "first_agg_s": 20.304694625,
+      "verify_ms": 12.95825,
+      "max_peak_gib": 17.71705435961485
+    },
+    {
+      "case": "1025-1032",
+      "arm": "internal",
+      "runs": 3,
+      "insns": 1242929,
+      "sha_active_rows": 8823,
+      "sha_padded_rows": 12288,
+      "cells": 104618722,
+      "segments": 2,
+      "prove_s": 79.884049417,
+      "min_s": 79.619387291,
+      "max_s": 80.83581425,
+      "app_s": 41.557034666,
+      "aggregate_s": 34.522570251,
+      "first_agg_s": 20.445035667,
+      "verify_ms": 13.113292,
+      "max_peak_gib": 17.56721291691065
+    },
+    {
+      "case": "1025-1088",
+      "arm": "guestsha",
+      "runs": 3,
+      "insns": 9377000,
+      "sha_active_rows": 41939,
+      "sha_padded_rows": 51200,
+      "cells": 803450661,
+      "segments": 11,
+      "prove_s": 331.109500917,
+      "min_s": 330.255483916,
+      "max_s": 332.108964958,
+      "app_s": 232.244894875,
+      "aggregate_s": 94.99547350099999,
+      "first_agg_s": 72.795615792,
+      "verify_ms": 12.997083,
+      "max_peak_gib": 18.676375076174736
+    },
+    {
+      "case": "1025-1088",
+      "arm": "internal",
+      "runs": 3,
+      "insns": 8783720,
+      "sha_active_rows": 41939,
+      "sha_padded_rows": 65536,
+      "cells": 780893733,
+      "segments": 10,
+      "prove_s": 312.772716375,
+      "min_s": 312.3219805,
+      "max_s": 315.227106333,
+      "app_s": 215.300990625,
+      "aggregate_s": 93.526715416,
+      "first_agg_s": 71.534448625,
+      "verify_ms": 13.299958,
+      "max_peak_gib": 18.653318911790848
+    },
+    {
+      "case": "1034384",
+      "arm": "guestsha",
+      "runs": 1,
+      "insns": 16409851,
+      "sha_active_rows": 327828,
+      "sha_padded_rows": 508928,
+      "cells": 792466697,
+      "segments": 11,
+      "prove_s": 348.43667025,
+      "min_s": 348.43667025,
+      "max_s": 348.43667025,
+      "app_s": 257.856809875,
+      "aggregate_s": 86.74628750000001,
+      "first_agg_s": 64.896600667,
+      "verify_ms": 13.095459,
+      "max_peak_gib": 18.920454867184162
+    },
+    {
+      "case": "1034384",
+      "arm": "internal",
+      "runs": 1,
+      "insns": 16400581,
+      "sha_active_rows": 327828,
+      "sha_padded_rows": 508928,
+      "cells": 792114245,
+      "segments": 11,
+      "prove_s": 346.612527875,
+      "min_s": 346.612527875,
+      "max_s": 346.612527875,
+      "app_s": 255.472583459,
+      "aggregate_s": 87.256693459,
+      "first_agg_s": 65.004981042,
+      "verify_ms": 13.039541999999999,
+      "max_peak_gib": 18.7245779260993
+    },
+    {
+      "case": "probe",
+      "arm": "both",
+      "runs": 1,
+      "insns": 56195,
+      "sha_active_rows": 578,
+      "sha_padded_rows": 1024,
+      "cells": 15591472,
+      "segments": 1,
+      "prove_s": 46.746149083,
+      "min_s": 46.746149083,
+      "max_s": 46.746149083,
+      "app_s": 13.733509666,
+      "aggregate_s": 29.281212666,
+      "first_agg_s": 15.510177959,
+      "verify_ms": 13.06425,
+      "max_peak_gib": 11.347756586968899
+    },
+    {
+      "case": "probe",
+      "arm": "guestsha",
+      "runs": 1,
+      "insns": 55230,
+      "sha_active_rows": 289,
+      "sha_padded_rows": 512,
+      "cells": 8852737,
+      "segments": 1,
+      "prove_s": 43.388021125,
+      "min_s": 43.388021125,
+      "max_s": 43.388021125,
+      "app_s": 10.072919292,
+      "aggregate_s": 29.485924958,
+      "first_agg_s": 15.591326125,
+      "verify_ms": 12.888083,
+      "max_peak_gib": 8.035681463778019
+    },
+    {
+      "case": "probe",
+      "arm": "internal",
+      "runs": 1,
+      "insns": 46222,
+      "sha_active_rows": 289,
+      "sha_padded_rows": 512,
+      "cells": 8512117,
+      "segments": 1,
+      "prove_s": 43.09032,
+      "min_s": 43.09032,
+      "max_s": 43.09032,
+      "app_s": 9.960528333,
+      "aggregate_s": 29.317703166,
+      "first_agg_s": 15.628188333,
+      "verify_ms": 13.09125,
+      "max_peak_gib": 8.214789174497128
+    }
+  ],
+  "trees": {
+    "guestsha": {
+      "arm": "guestsha",
+      "case": "1034384",
+      "join": {
+        "children": 2,
+        "phases_s": {
+          "aggregate": [
+            14.439523542,
+            6.344003125,
+            4.165404834,
+            3.777585916,
+            6.158854208,
+            3.727394459,
+            4.5542135,
+            6.440807958,
+            4.181432084,
+            4.789211084,
+            3.458606792
+          ],
+          "app": [
+            9.4485095
+          ],
+          "segments": [
+            9.42861
+          ]
+        },
+        "prove_s": 82.88756975,
+        "statement": "87c5ea4d786ce0e5fd52c9a89e7c881a295ebce787a182e81ce3efd198ed63ac",
+        "verify_s": 0.012459166
+      },
+      "key_sha256": "33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484",
+      "kind": "tree",
+      "mode": "join",
+      "program_sha256": "1f53ee93021214c8dfddcdedade4191caacb7abf195f9007f8c795dcbfb6b662",
+      "proof_bytes": 273699,
+      "proof_sha256": "424a010c634cdd0c642d332b5a06837e00a7ca640799026e41d778d3dad48998",
+      "pvs": "795c5923218aec7710a6e812bf8d32c1e98b36337626441cb3e33b53b36a30c3",
+      "segment": "block-guestsha-5248c5e3bfa9",
+      "setup_s": 13.13970775,
+      "statement": "87c5ea4d786ce0e5fd52c9a89e7c881a295ebce787a182e81ce3efd198ed63ac",
+      "wrap": {
+        "children": 1,
+        "phases_s": {
+          "aggregate": [
+            14.264440708,
+            6.334633459,
+            4.144025375,
+            2.830842625,
+            5.980556583,
+            3.6148335,
+            4.652020917,
+            6.487039125,
+            4.27531575,
+            4.876500416,
+            3.496838042
+          ],
+          "app": [
+            9.104582709
+          ],
+          "segments": [
+            9.068184542
+          ]
+        },
+        "prove_s": 78.838097625,
+        "statement": "fb9395711084c63bc07570a4b8a4fcf5602d4d559dd41d8c652e3557d016e01a",
+        "verify_s": 0.012648791
+      }
+    },
+    "internal": {
+      "arm": "internal",
+      "case": "1034384",
+      "join": {
+        "children": 2,
+        "phases_s": {
+          "aggregate": [
+            14.46230925,
+            6.526222167,
+            4.066976292,
+            3.728854292,
+            6.087699292,
+            3.714442666,
+            4.648134625,
+            6.5227595,
+            4.0767405,
+            4.7585355830000005,
+            3.593314834
+          ],
+          "app": [
+            9.487332709
+          ],
+          "segments": [
+            9.467544917
+          ]
+        },
+        "prove_s": 83.047623542,
+        "statement": "87c5ea4d786ce0e5fd52c9a89e7c881a295ebce787a182e81ce3efd198ed63ac",
+        "verify_s": 0.012352042
+      },
+      "key_sha256": "33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484",
+      "kind": "tree",
+      "mode": "join",
+      "program_sha256": "1f53ee93021214c8dfddcdedade4191caacb7abf195f9007f8c795dcbfb6b662",
+      "proof_bytes": 273699,
+      "proof_sha256": "4c21128c79a20d8a46cb5c7c768c7ffb4de095f59d78232e58c6c0d568173f3e",
+      "pvs": "795c5923218aec7710a6e812bf8d32c1e98b36337626441cb3e33b53b36a30c3",
+      "segment": "block-internal-5248c5e3bfa9",
+      "setup_s": 12.947088708999999,
+      "statement": "87c5ea4d786ce0e5fd52c9a89e7c881a295ebce787a182e81ce3efd198ed63ac",
+      "wrap": {
+        "children": 1,
+        "phases_s": {
+          "aggregate": [
+            14.452878,
+            6.448359208,
+            4.184527083,
+            2.783542458,
+            6.135456375,
+            3.795886291,
+            4.587296375,
+            6.4611445,
+            4.045473,
+            4.842808291,
+            3.537252125
+          ],
+          "app": [
+            9.060923916
+          ],
+          "segments": [
+            9.023541583
+          ]
+        },
+        "prove_s": 79.290672208,
+        "statement": "fb9395711084c63bc07570a4b8a4fcf5602d4d559dd41d8c652e3557d016e01a",
+        "verify_s": 0.012379459
+      }
+    }
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "1025-1032-alu4-1.jsonl": {
+    "max_rss_bytes": 17263869952,
+    "peak_footprint_bytes": 19146733992
+  },
+  "1025-1032-alu8-1.jsonl": {
+    "max_rss_bytes": 16460972032,
+    "peak_footprint_bytes": 19416611432
+  },
+  "1025-1032-alu8-2.jsonl": {
+    "max_rss_bytes": 16720642048,
+    "peak_footprint_bytes": 18724206824
+  },
+  "1025-1032-alu8-3.jsonl": {
+    "max_rss_bytes": 16963239936,
+    "peak_footprint_bytes": 18758662232
+  },
+  "1025-1032-base-1.jsonl": {
+    "max_rss_bytes": 17984208896,
+    "peak_footprint_bytes": 20100086496
+  },
+  "1025-1032-blockmix-1.jsonl": {
+    "max_rss_bytes": 16170008576,
+    "peak_footprint_bytes": 19565066760
+  },
+  "1025-1032-blockmix-2.jsonl": {
+    "max_rss_bytes": 17486036992,
+    "peak_footprint_bytes": 19227211984
+  },
+  "1025-1032-blockmix-3.jsonl": {
+    "max_rss_bytes": 17398775808,
+    "peak_footprint_bytes": 19027195896
+  },
+  "1025-1032-full-1.jsonl": {
+    "max_rss_bytes": 16186785792,
+    "peak_footprint_bytes": 18661783328
+  },
+  "1025-1032-full-2.jsonl": {
+    "max_rss_bytes": 17192632320,
+    "peak_footprint_bytes": 18628671120
+  },
+  "1025-1032-full-3.jsonl": {
+    "max_rss_bytes": 16789766144,
+    "peak_footprint_bytes": 18886768608
+  },
+  "1025-1032-perm4-1.jsonl": {
+    "max_rss_bytes": 16589144064,
+    "peak_footprint_bytes": 19641219856
+  },
+  "1025-1032-romix-1.jsonl": {
+    "max_rss_bytes": 14999257088,
+    "peak_footprint_bytes": 18667501512
+  },
+  "1025-1032-salsa-1.jsonl": {
+    "max_rss_bytes": 15660924928,
+    "peak_footprint_bytes": 19218364888
+  },
+  "1025-1032-split-1.jsonl": {
+    "max_rss_bytes": 16314941440,
+    "peak_footprint_bytes": 18582911136
+  },
+  "1025-1032-split-2.jsonl": {
+    "max_rss_bytes": 16632446976,
+    "peak_footprint_bytes": 18224920472
+  },
+  "1025-1032-split-3.jsonl": {
+    "max_rss_bytes": 17535926272,
+    "peak_footprint_bytes": 18191513376
+  },
+  "1025-1032-wide-1.jsonl": {
+    "max_rss_bytes": 16246898688,
+    "peak_footprint_bytes": 18801506512
+  },
+  "1025-1037-alu8-1.jsonl": {
+    "max_rss_bytes": 16023371776,
+    "peak_footprint_bytes": 19351288016
+  },
+  "1025-1037-full-1.jsonl": {
+    "max_rss_bytes": 15499870208,
+    "peak_footprint_bytes": 18990151792
+  },
+  "1025-1037-romix-1.jsonl": {
+    "max_rss_bytes": 16349806592,
+    "peak_footprint_bytes": 19595918000
+  },
+  "1025-1037-split-1.jsonl": {
+    "max_rss_bytes": 17495408640,
+    "peak_footprint_bytes": 19242777048
+  },
+  "1025-1088-alu8-1.jsonl": {
+    "max_rss_bytes": 17621565440,
+    "peak_footprint_bytes": 20101512048
+  },
+  "1025-1088-full-1.jsonl": {
+    "max_rss_bytes": 16641687552,
+    "peak_footprint_bytes": 19754105208
+  },
+  "1025-1088-split-1.jsonl": {
+    "max_rss_bytes": 17688494080,
+    "peak_footprint_bytes": 20302658488
+  },
+  "1025-alu8-1.jsonl": {
+    "max_rss_bytes": 9290153984,
+    "peak_footprint_bytes": 8843484240
+  },
+  "1025-base-1.jsonl": {
+    "max_rss_bytes": 16915333120,
+    "peak_footprint_bytes": 18950535400
+  },
+  "1025-full-1.jsonl": {
+    "max_rss_bytes": 9633939456,
+    "peak_footprint_bytes": 9340574944
+  },
+  "1025-split-1.jsonl": {
+    "max_rss_bytes": 9417867264,
+    "peak_footprint_bytes": 8709266416
+  },
+  "1034384-alu8-1.jsonl": {
+    "max_rss_bytes": 16511631360,
+    "peak_footprint_bytes": 20034223008
+  },
+  "1034384-base-1.jsonl": {
+    "max_rss_bytes": 16546152448,
+    "peak_footprint_bytes": 20147665728
+  },
+  "1034384-blockmix-1.jsonl": {
+    "max_rss_bytes": 16452534272,
+    "peak_footprint_bytes": 20392573880
+  },
+  "1034384-full-1.jsonl": {
+    "max_rss_bytes": 17612079104,
+    "peak_footprint_bytes": 19774126672
+  },
+  "1034384-salsa-1.jsonl": {
+    "max_rss_bytes": 16677666816,
+    "peak_footprint_bytes": 21643280344
+  },
+  "1034384-split-1.jsonl": {
+    "max_rss_bytes": 17370710016,
+    "peak_footprint_bytes": 19974388616
+  },
+  "37-38-alu4-1.jsonl": {
+    "max_rss_bytes": 13039419392,
+    "peak_footprint_bytes": 12779808392
+  },
+  "37-38-alu8-1.jsonl": {
+    "max_rss_bytes": 13207732224,
+    "peak_footprint_bytes": 12949038992
+  },
+  "37-38-base-1.jsonl": {
+    "max_rss_bytes": 16724410368,
+    "peak_footprint_bytes": 19136543024
+  },
+  "37-38-blockmix-1.jsonl": {
+    "max_rss_bytes": 13630373888,
+    "peak_footprint_bytes": 13373565104
+  },
+  "37-38-full-1.jsonl": {
+    "max_rss_bytes": 12613910528,
+    "peak_footprint_bytes": 12360082864
+  },
+  "37-38-perm4-1.jsonl": {
+    "max_rss_bytes": 15914565632,
+    "peak_footprint_bytes": 18628360424
+  },
+  "37-38-romix-1.jsonl": {
+    "max_rss_bytes": 12535087104,
+    "peak_footprint_bytes": 12276704640
+  },
+  "37-38-salsa-1.jsonl": {
+    "max_rss_bytes": 12817039360,
+    "peak_footprint_bytes": 12556953056
+  },
+  "37-38-split-1.jsonl": {
+    "max_rss_bytes": 12674514944,
+    "peak_footprint_bytes": 12415919656
+  },
+  "37-38-wide-1.jsonl": {
+    "max_rss_bytes": 12879855616,
+    "peak_footprint_bytes": 12622030328
+  },
+  "join-alu8-1.jsonl": {
+    "max_rss_bytes": 7553220608,
+    "peak_footprint_bytes": 6814324640
+  },
+  "join-base-1.jsonl": {
+    "max_rss_bytes": 7537197056,
+    "peak_footprint_bytes": 6818174832
+  },
+  "join-full-1.jsonl": {
+    "max_rss_bytes": 7786086400,
+    "peak_footprint_bytes": 6783408128
+  },
+  "join-salsa-1.jsonl": {
+    "max_rss_bytes": 7594524672,
+    "peak_footprint_bytes": 6821910528
+  },
+  "join-split-1.jsonl": {
+    "max_rss_bytes": 8310751232,
+    "peak_footprint_bytes": 7314053456
+  },
+  "probe-alu4-1.jsonl": {
+    "max_rss_bytes": 9511714816,
+    "peak_footprint_bytes": 9380617344
+  },
+  "probe-alu8-1.jsonl": {
+    "max_rss_bytes": 9415163904,
+    "peak_footprint_bytes": 9196952704
+  },
+  "probe-base-1.jsonl": {
+    "max_rss_bytes": 15730032640,
+    "peak_footprint_bytes": 18877593520
+  },
+  "probe-blockmix-1.jsonl": {
+    "max_rss_bytes": 9535193088,
+    "peak_footprint_bytes": 9280347360
+  },
+  "probe-full-1.jsonl": {
+    "max_rss_bytes": 8893808640,
+    "peak_footprint_bytes": 8834833128
+  },
+  "probe-perm4-1.jsonl": {
+    "max_rss_bytes": 9149153280,
+    "peak_footprint_bytes": 8509610536
+  },
+  "probe-romix-1.jsonl": {
+    "max_rss_bytes": 9262448640,
+    "peak_footprint_bytes": 9203932192
+  },
+  "probe-salsa-1.jsonl": {
+    "max_rss_bytes": 10257285120,
+    "peak_footprint_bytes": 9841827448
+  },
+  "probe-sha-1.jsonl": {
+    "max_rss_bytes": 15866560512,
+    "peak_footprint_bytes": 19182188848
+  },
+  "probe-split-1.jsonl": {
+    "max_rss_bytes": 9243951104,
+    "peak_footprint_bytes": 8568282192
+  },
+  "probe-wide-1.jsonl": {
+    "max_rss_bytes": 9524641792,
+    "peak_footprint_bytes": 9082772680
+  }
+}

@@ -1,0 +1,32 @@
+[package]
+name = "pow-guest"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["reclaim"]
+reclaim = ["openvm/heap-embedded-alloc"]
+sha = ["dep:openvm-sha2", "dep:salsa20"]
+salsa = ["sha", "dep:scrypt-intrinsic"]
+perm4 = ["wide"]
+wide = ["salsa", "scrypt-intrinsic/wide-xor"]
+blockmix = ["sha", "dep:scrypt-intrinsic"]
+romix = ["sha", "dep:scrypt-intrinsic"]
+full = ["dep:scrypt-intrinsic"]
+probe = []
+
+[dependencies]
+rdoge-consensus.workspace = true
+rdoge-interfaces.workspace = true
+rdoge-openvm.workspace = true
+doge-utreexo-core = { workspace = true, features = ["openvm"] }
+scrypt-intrinsic = { path = "../intrinsic", optional = true }
+openvm = { git = "https://github.com/openvm-org/openvm.git", tag = "v2.1.0", features = ["std"] }
+openvm-sha2 = { git = "https://github.com/openvm-org/openvm.git", tag = "v2.1.0", default-features = false, optional = true }
+openvm-algebra-guest = { git = "https://github.com/openvm-org/openvm.git", tag = "v2.1.0" }
+openvm-ecc-guest = { git = "https://github.com/openvm-org/openvm.git", tag = "v2.1.0" }
+openvm-k256 = { package = "k256", git = "https://github.com/openvm-org/openvm.git", tag = "v2.1.0", default-features = false, features = ["ecdsa"] }
+openvm-verify-stark-guest = { git = "https://github.com/openvm-org/openvm.git", tag = "v2.1.0" }
+salsa20 = { version = "=0.11.0", default-features = false, optional = true }

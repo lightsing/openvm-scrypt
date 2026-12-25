@@ -1,0 +1,74 @@
+{
+  "fused": {
+    "verified": true,
+    "app_key_sha256": "46c95634e7213d15f44066e42e3622fa7c278630c5b0d6182f1ee75aad75ee2f",
+    "vm": "5b47a52c9f444f5dc5956e1545c6260474efb4720374e054f2795b4e827e9029",
+    "exe": "6a75b557a6e4083032da383e170b682cedb9fb09ebf4c204f6c2c413d782f44e",
+    "receipt_sha256": "5f2705a6fbf28e8db4de3b880c597ffc07e1a458d91da9f2f3aeafbeadab3534",
+    "upstream_receipt_checked": true,
+    "envelope_sha256": "1552f93290ab27beb9084e359cb8a37f4d0c09679bb160812be2cb8180411a13",
+    "matches_base": true,
+    "wrong_pin": "rejected",
+    "wrong_tip": "rejected",
+    "original_key": "ProgramCommitMismatch",
+    "same_elf": {
+      "shared": "AppVkCachedCommitMismatch",
+      "dual": "AppVkCachedCommitMismatch",
+      "unified": "AppVkCachedCommitMismatch"
+    }
+  },
+  "shared": {
+    "verified": true,
+    "app_key_sha256": "b049bee9259548f3c7fca26b2843db5a6b2e1073b7869033c121b4faad6ebf9a",
+    "vm": "1a0c0c40d11f5e3d3616ac7199208c4708b4c551434ea20b1bc5e3352f1fcd42",
+    "exe": "6a75b557a6e4083032da383e170b682cedb9fb09ebf4c204f6c2c413d782f44e",
+    "receipt_sha256": "5f2705a6fbf28e8db4de3b880c597ffc07e1a458d91da9f2f3aeafbeadab3534",
+    "upstream_receipt_checked": true,
+    "envelope_sha256": "f87da5f839ab3445b0287726f493834c82778b884e0d078d0da0195b04b45151",
+    "matches_base": true,
+    "wrong_pin": "rejected",
+    "wrong_tip": "rejected",
+    "original_key": "ProgramCommitMismatch",
+    "same_elf": {
+      "fused": "AppVkCachedCommitMismatch",
+      "dual": "AppVkCachedCommitMismatch",
+      "unified": "AppVkCachedCommitMismatch"
+    }
+  },
+  "dual": {
+    "verified": true,
+    "app_key_sha256": "7eb4a96dc257e9ab097cf9888335f3d980409c379e8fc13587b6914b3204a4ce",
+    "vm": "8a1065407508e33a6917784483c439291e75ad30f87f9c7584e0445949179139",
+    "exe": "6a75b557a6e4083032da383e170b682cedb9fb09ebf4c204f6c2c413d782f44e",
+    "receipt_sha256": "5f2705a6fbf28e8db4de3b880c597ffc07e1a458d91da9f2f3aeafbeadab3534",
+    "upstream_receipt_checked": true,
+    "envelope_sha256": "afdd4a9d821ed27e331fdee34dc1d61e04c1ad025272982cdf26269177a46b2e",
+    "matches_base": true,
+    "wrong_pin": "rejected",
+    "wrong_tip": "rejected",
+    "original_key": "ProgramCommitMismatch",
+    "same_elf": {
+      "fused": "AppVkCachedCommitMismatch",
+      "shared": "AppVkCachedCommitMismatch",
+      "unified": "AppVkCachedCommitMismatch"
+    }
+  },
+  "unified": {
+    "verified": true,
+    "app_key_sha256": "59d7aa478cc321eb1380978588dc18bf95b0cf9811deff437b706e675ee17926",
+    "vm": "00b84735249e610edb3f412f85820341463ba96f7a9b1310c70ace2496b3eb48",
+    "exe": "6a75b557a6e4083032da383e170b682cedb9fb09ebf4c204f6c2c413d782f44e",
+    "receipt_sha256": "5f2705a6fbf28e8db4de3b880c597ffc07e1a458d91da9f2f3aeafbeadab3534",
+    "upstream_receipt_checked": true,
+    "envelope_sha256": "3c45cb4fb8cc7ff1633ea63481f13836f14b3f936686259a6bb16edd0ec4f862",
+    "matches_base": true,
+    "wrong_pin": "rejected",
+    "wrong_tip": "rejected",
+    "original_key": "ProgramCommitMismatch",
+    "same_elf": {
+      "fused": "AppVkCachedCommitMismatch",
+      "shared": "AppVkCachedCommitMismatch",
+      "dual": "AppVkCachedCommitMismatch"
+    }
+  }
+}

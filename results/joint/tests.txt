@@ -1,0 +1,208 @@
+Compiling openvm-scrypt v0.1.0 (./extension)
+    Finished `release` profile [optimized] target(s) in 9.16s
+     Running unittests src/lib.rs (target/release/deps/openvm_scrypt-13e2c573eed24774)
+
+running 27 tests
+test alu::base_alu_only_decodes_its_own_family ... ok
+test romix::full::tests::compression_schedule_and_encoding ... ok
+test romix::full::tests::fused_honest_chain_and_standalone ... ok
+test romix::full::tests::fused_rejects_cross_mode_and_request_errors ... ok
+test romix::full::tests::honest_digests_and_aliasing ... ok
+test romix::full::tests::rejects_changed_witnesses ... ok
+test romix::full::tests::shared_guest_honest_aliases_and_duplicates ... ok
+test romix::full::tests::shared_guest_rejects_bad_tuples_and_counts ... ok
+test romix::full::tests::shared_honest_digests_and_reordered_salsa_jobs ... ok
+test romix::full::tests::shared_rejects_changed_chain_and_incorrect_salsa_jobs ... ok
+test romix::full::tests::split_honest_digests_and_aliasing ... ok
+test romix::full::tests::split_rejects_changed_witnesses ... ok
+test romix::full::tests::unified_rejects_incorrect_request_domains ... ok
+test romix::full::tests::unified_stock_and_header_sha256_requests ... ok
+test romix::tests::opcode_and_rustcrypto ... ok
+test romix::tests::rejects_changed_witnesses ... ok
+test romix::tests::two_inputs_and_in_place ... ok
+test tests::blockmix_proof_and_in_place_output ... ok
+test tests::blockmix_rejects_changed_witnesses ... ok
+test tests::differential_rustcrypto ... ok
+test tests::four_round_composition_matches_8_12_20 ... ok
+test tests::perm4_proof_and_in_place_output ... ok
+test tests::perm4_rejects_changed_witnesses ... ok
+test tests::rfc7914_sections_8_and_9 ... ok
+test tests::salsa_proof_and_in_place_output ... ok
+test tests::salsa_rejects_changed_witnesses ... ok
+test tests::transpiler_matches_only_one_encoding ... ok
+
+successes:
+
+---- romix::full::tests::fused_rejects_cross_mode_and_request_errors stdout ----
+scrypt Fused edit=8 rejected by prover lookup consistency check
+scrypt Fused edit=9 rejected by prover lookup consistency check
+scrypt Fused edit=10 rejected by prover lookup consistency check
+scrypt Fused edit=11 rejected by prover lookup consistency check
+scrypt Fused edit=12 rejected by prover lookup consistency check
+scrypt Fused edit=13 rejected by prover lookup consistency check
+Fused guest edit 0 rejected
+Fused guest edit 1 rejected
+Fused guest edit 2 rejected
+Fused guest edit 3 rejected
+Fused guest edit 4 rejected
+Fused guest edit 5 rejected
+Fused guest edit 6 rejected
+Fused guest edit 7 rejected
+Fused guest edit 8 rejected
+Fused guest edit 9 rejected
+Fused guest edit 10 rejected
+Fused guest edit 11 rejected
+Fused guest edit 12 rejected
+
+---- romix::full::tests::rejects_changed_witnesses stdout ----
+scrypt Full edit=0 rejected by prover lookup consistency check
+scrypt Full edit=1 rejected by prover lookup consistency check
+scrypt Full edit=2 rejected by prover lookup consistency check
+scrypt Full edit=3 rejected by prover lookup consistency check
+scrypt Full edit=4 rejected by prover lookup consistency check
+scrypt Full edit=5 rejected by prover lookup consistency check
+scrypt Full edit=6 rejected by prover lookup consistency check
+scrypt Full edit=7 rejected by prover lookup consistency check
+scrypt Full edit=8 rejected by prover lookup consistency check
+scrypt Full edit=9 rejected by prover lookup consistency check
+scrypt Full edit=10 rejected by prover lookup consistency check
+scrypt Full edit=11 rejected by prover lookup consistency check
+scrypt Full edit=12 rejected by prover lookup consistency check
+
+---- romix::full::tests::shared_guest_rejects_bad_tuples_and_counts stdout ----
+Shared guest edit 0 rejected
+Shared guest edit 1 rejected
+Shared guest edit 2 rejected
+Shared guest edit 3 rejected
+Shared guest edit 4 rejected
+Shared guest edit 5 rejected
+Shared guest edit 6 rejected
+Shared guest edit 7 rejected
+
+---- romix::full::tests::shared_rejects_changed_chain_and_incorrect_salsa_jobs stdout ----
+scrypt Shared edit=8 rejected by prover lookup consistency check
+scrypt Shared edit=9 rejected by prover lookup consistency check
+scrypt Shared edit=10 rejected by prover lookup consistency check
+scrypt Shared edit=11 rejected by prover lookup consistency check
+scrypt Shared edit=12 rejected by prover lookup consistency check
+scrypt Shared edit=13 rejected by prover lookup consistency check
+scrypt Shared edit=14 rejected by prover lookup consistency check
+scrypt Shared edit=15 rejected by prover lookup consistency check
+scrypt Shared edit=16 rejected by prover lookup consistency check
+scrypt Shared edit=17 rejected by prover lookup consistency check
+scrypt Shared edit=18 rejected by prover lookup consistency check
+scrypt Shared edit=19 rejected by prover lookup consistency check
+scrypt Shared edit=20 rejected by prover lookup consistency check
+
+---- romix::full::tests::split_rejects_changed_witnesses stdout ----
+scrypt Split edit=0 rejected by prover lookup consistency check
+scrypt Split edit=1 rejected by prover lookup consistency check
+scrypt Split edit=2 rejected by prover lookup consistency check
+scrypt Split edit=3 rejected by prover lookup consistency check
+scrypt Split edit=4 rejected by prover lookup consistency check
+scrypt Split edit=5 rejected by prover lookup consistency check
+scrypt Split edit=6 rejected by prover lookup consistency check
+scrypt Split edit=7 rejected by prover lookup consistency check
+scrypt Split edit=8 rejected by prover lookup consistency check
+scrypt Split edit=9 rejected by prover lookup consistency check
+scrypt Split edit=10 rejected by prover lookup consistency check
+scrypt Split edit=11 rejected by prover lookup consistency check
+scrypt Split edit=12 rejected by prover lookup consistency check
+scrypt Split edit=13 rejected by prover lookup consistency check
+scrypt Split edit=14 rejected by prover lookup consistency check
+scrypt Split edit=15 rejected by prover lookup consistency check
+scrypt Split edit=16 rejected by prover lookup consistency check
+scrypt Split edit=17 rejected by prover lookup consistency check
+scrypt Split edit=18 rejected by prover lookup consistency check
+
+---- romix::full::tests::unified_rejects_incorrect_request_domains stdout ----
+scrypt Unified edit=21 rejected by prover lookup consistency check
+scrypt Unified edit=22 rejected by prover lookup consistency check
+scrypt Unified edit=23 rejected by prover lookup consistency check
+
+---- romix::tests::rejects_changed_witnesses stdout ----
+ROMix edit=0 rejected by prover lookup consistency check
+ROMix edit=1 rejected by prover lookup consistency check
+ROMix edit=2 rejected by prover lookup consistency check
+ROMix edit=3 rejected by prover lookup consistency check
+ROMix edit=4 rejected by prover lookup consistency check
+ROMix edit=5 rejected by prover lookup consistency check
+ROMix edit=6 rejected by prover lookup consistency check
+ROMix edit=7 rejected by prover lookup consistency check
+ROMix edit=8 rejected by prover lookup consistency check
+ROMix edit=9 rejected by prover lookup consistency check
+
+---- tests::blockmix_rejects_changed_witnesses stdout ----
+steps=256 edit=0 rejected by prover lookup consistency check
+steps=256 edit=1 rejected by prover lookup consistency check
+steps=256 edit=2 rejected by prover lookup consistency check
+steps=256 edit=3 rejected by prover lookup consistency check
+steps=256 edit=4 rejected by prover lookup consistency check
+steps=256 edit=5 rejected by prover lookup consistency check
+steps=256 edit=6 rejected by prover lookup consistency check
+steps=256 edit=7 rejected by prover lookup consistency check
+steps=256 edit=8 rejected by prover lookup consistency check
+
+---- tests::perm4_rejects_changed_witnesses stdout ----
+steps=64 edit=0 rejected by prover lookup consistency check
+steps=64 edit=1 rejected by prover lookup consistency check
+steps=64 edit=2 rejected by prover lookup consistency check
+steps=64 edit=3 rejected by prover lookup consistency check
+steps=64 edit=4 rejected by prover lookup consistency check
+steps=64 edit=5 rejected by prover lookup consistency check
+steps=64 edit=6 rejected by prover lookup consistency check
+steps=64 edit=7 rejected by prover lookup consistency check
+steps=64 edit=8 rejected by prover lookup consistency check
+
+---- tests::salsa_rejects_changed_witnesses stdout ----
+steps=128 edit=0 rejected by prover lookup consistency check
+steps=128 edit=1 rejected by prover lookup consistency check
+steps=128 edit=2 rejected by prover lookup consistency check
+steps=128 edit=3 rejected by prover lookup consistency check
+steps=128 edit=4 rejected by prover lookup consistency check
+steps=128 edit=5 rejected by prover lookup consistency check
+steps=128 edit=6 rejected by prover lookup consistency check
+steps=128 edit=7 rejected by prover lookup consistency check
+steps=128 edit=8 rejected by prover lookup consistency check
+
+
+successes:
+    alu::base_alu_only_decodes_its_own_family
+    romix::full::tests::compression_schedule_and_encoding
+    romix::full::tests::fused_honest_chain_and_standalone
+    romix::full::tests::fused_rejects_cross_mode_and_request_errors
+    romix::full::tests::honest_digests_and_aliasing
+    romix::full::tests::rejects_changed_witnesses
+    romix::full::tests::shared_guest_honest_aliases_and_duplicates
+    romix::full::tests::shared_guest_rejects_bad_tuples_and_counts
+    romix::full::tests::shared_honest_digests_and_reordered_salsa_jobs
+    romix::full::tests::shared_rejects_changed_chain_and_incorrect_salsa_jobs
+    romix::full::tests::split_honest_digests_and_aliasing
+    romix::full::tests::split_rejects_changed_witnesses
+    romix::full::tests::unified_rejects_incorrect_request_domains
+    romix::full::tests::unified_stock_and_header_sha256_requests
+    romix::tests::opcode_and_rustcrypto
+    romix::tests::rejects_changed_witnesses
+    romix::tests::two_inputs_and_in_place
+    tests::blockmix_proof_and_in_place_output
+    tests::blockmix_rejects_changed_witnesses
+    tests::differential_rustcrypto
+    tests::four_round_composition_matches_8_12_20
+    tests::perm4_proof_and_in_place_output
+    tests::perm4_rejects_changed_witnesses
+    tests::rfc7914_sections_8_and_9
+    tests::salsa_proof_and_in_place_output
+    tests::salsa_rejects_changed_witnesses
+    tests::transpiler_matches_only_one_encoding
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 108.01s
+
+   Doc-tests openvm_scrypt
+
+running 0 tests
+
+successes:
+
+successes:
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,29 @@
+{
+  "cpu": "Apple M3 Pro",
+  "memory_bytes": 38654705664,
+  "os": "macOS-27.2.1-arm64-arm-64bit",
+  "host": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "guest": "rustc 1.100.0-nightly (4b6d04e70 2026-09-13)",
+  "rdoge": "c11a8e205eb8338fe51933ab3b23f678ff7ef763",
+  "openvm": "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73",
+  "proof_rayon_threads": 4,
+  "segmentation_max_memory": 4294967296,
+  "heap": "heap-embedded-alloc",
+  "rdoge_reference_elf_sha256": "37c73257fac00222509082153f07acf4c5347eaeab49a9d3501b09176ffe4d6c",
+  "rdoge_reference_verifying_key_sha256": "9324024da9d8979b09a7ab3d982d4924acc36328547469113124d612fc94ac12",
+  "lock_sha256": "cde309989e4473d92ff4e877efdcdbd07cd720e3b84756b8aa3abfaf9472c704",
+  "block_prover_sha256": "5d9a3e4ecb0406c705e4dcb508991aba0ccc3065e4fd0717bc9e189bf9a7b401",
+  "command": "CARGO_NET_OFFLINE=true RAYON_NUM_THREADS=4 BENCH=target/release/scrypt-lab OUT=results/stock/timing SAVE_PROOFS=local/stock-proofs scripts/time.sh 1025-1088 1 base unified",
+  "timed_case": "1025-1088",
+  "runs_per_arm": 1,
+  "files": {
+    "scripts/time.sh": "1fda2ff32254ec5127693f982f128b0581c5d6b2caf94cc49c2a0a4e5b5b341e",
+    "target/elf/block-base.elf": "37c73257fac00222509082153f07acf4c5347eaeab49a9d3501b09176ffe4d6c",
+    "target/elf/block-full.elf": "8a9205e8c21291ffd7c43454fa895f9af7b4dd63f54310f4ae5783ce1e014dd7",
+    "../rdoge/target/utreexo-data/batches/00000003.witness": "fbf0d7fd07353567d0f5c2d20db7a0a1e2de1ceda685f5cb9add1e62a1e3832c",
+    "../rdoge/target/utreexo-data/batches/00000004.witness": "52ffc05b91f823ba5075826d610d0d85d775e12e5e5e09e975bc97130017dec3",
+    "results/paired/build.json": "e9ad0dbff9aca3c39b23c75b230bb3ef957b1450de883b223b67da3a31d9f61e",
+    "results/joint/build.json": "e0774cd243fce57e2e8e0deb91d8f7bce8af0794d3eaea3ab7e1b4f7d4372ee3",
+    "results/build.json": "4bf5604ea070eabb484a00a8ca458b3c3f38b887d6dce14ebc1355ada39dfc5e"
+  }
+}

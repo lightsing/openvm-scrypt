@@ -1,0 +1,38 @@
+{
+  "cpu": "Apple M3 Pro",
+  "memory_bytes": 38654705664,
+  "os": "macOS-27.2.1-arm64-arm-64bit",
+  "host": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "guest": "rustc 1.100.0-nightly (4b6d04e70 2026-09-13)",
+  "rdoge": "c11a8e205eb8338fe51933ab3b23f678ff7ef763",
+  "openvm": "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73",
+  "proof_rayon_threads": 4,
+  "segmentation_max_memory": 4294967296,
+  "heap": "heap-embedded-alloc",
+  "rdoge_reference_elf_sha256": "37c73257fac00222509082153f07acf4c5347eaeab49a9d3501b09176ffe4d6c",
+  "rdoge_reference_verifying_key_sha256": "9324024da9d8979b09a7ab3d982d4924acc36328547469113124d612fc94ac12",
+  "rdoge_reference_meter_inputs": [
+    168,
+    8193,
+    1034384
+  ],
+  "hashes": {
+    "Cargo.lock": "cde309989e4473d92ff4e877efdcdbd07cd720e3b84756b8aa3abfaf9472c704",
+    "guest/openvm_init.rs": "9819b9fca13111bf078f76cbef2bc8f85362a7558e45b97757fd13ac9ce23ed4",
+    "../rdoge/integrations/openvm/guest/src/crypto.rs": "9af6faa25ede7338412a5b263ca5ba2dd66b51a3bf2d073b9643384ada3a2b68"
+  },
+  "int256_subset_reuses_elf": {
+    "alu8": "wide",
+    "alu4": "perm4"
+  },
+  "full_scrypt_elf": {
+    "split": "full"
+  },
+  "independent_parameter_test": {
+    "guest": "reuse-wide.elf",
+    "vm": "alu8",
+    "N": 16,
+    "r": 2,
+    "p": 2
+  }
+}

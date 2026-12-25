@@ -1,0 +1,63 @@
+{
+  "alu8": {
+    "app_key_sha256": "333f340686da62e9180d946c4399e982b69eb8e3df2fcbeb7b401798ae1a27fe",
+    "envelope_sha256": "d575015752ed6fb07e021167b2d92ebc2fa6ae01b3673e5590f5afbc15fd5c7b",
+    "incorrect_key_pin": "rejected",
+    "incorrect_tip": "rejected",
+    "matches_base": true,
+    "matches_upstream_reference": true,
+    "original_vm_key": "ProgramCommitMismatch",
+    "rdoge_cli": "verified",
+    "receipt_sha256": "5f2705a6fbf28e8db4de3b880c597ffc07e1a458d91da9f2f3aeafbeadab3534",
+    "skipped_pre_bip34_bip30": false
+  },
+  "base": {
+    "app_key_sha256": "9324024da9d8979b09a7ab3d982d4924acc36328547469113124d612fc94ac12",
+    "envelope_sha256": "edaa7e7895dadef09ef61b92a3125924b236114225b110f4936e356e707f33b0",
+    "incorrect_key_pin": "rejected",
+    "incorrect_tip": "rejected",
+    "matches_base": true,
+    "matches_upstream_reference": true,
+    "rdoge_cli": "verified",
+    "receipt_sha256": "5f2705a6fbf28e8db4de3b880c597ffc07e1a458d91da9f2f3aeafbeadab3534",
+    "skipped_pre_bip34_bip30": false
+  },
+  "full": {
+    "app_key_sha256": "8877c432e68fc80ab8752fd2aeaf2f275113a3c367c6327e261936ad12086bd4",
+    "envelope_sha256": "de6d1eba7904b3e2c5f27a80acee2e45b09dc3b3423676b310210a99e6f0ecb7",
+    "incorrect_key_pin": "rejected",
+    "incorrect_tip": "rejected",
+    "matches_base": true,
+    "matches_upstream_reference": true,
+    "original_vm_key": "ProgramCommitMismatch",
+    "rdoge_cli": "verified",
+    "receipt_sha256": "5f2705a6fbf28e8db4de3b880c597ffc07e1a458d91da9f2f3aeafbeadab3534",
+    "same_elf_other_layout": "AppVkCachedCommitMismatch",
+    "skipped_pre_bip34_bip30": false
+  },
+  "salsa": {
+    "app_key_sha256": "ccc4e8db2867521961f64fdfdf3638738fb629e443df933a2dd1228489a01676",
+    "envelope_sha256": "5afa8b78fb497fda303531b35d29ba1c333bbc5a8ded91fc55095c68b50a6256",
+    "incorrect_key_pin": "rejected",
+    "incorrect_tip": "rejected",
+    "matches_base": true,
+    "matches_upstream_reference": true,
+    "original_vm_key": "ProgramCommitMismatch",
+    "rdoge_cli": "verified",
+    "receipt_sha256": "5f2705a6fbf28e8db4de3b880c597ffc07e1a458d91da9f2f3aeafbeadab3534",
+    "skipped_pre_bip34_bip30": false
+  },
+  "split": {
+    "app_key_sha256": "092044806b563eda6a85b482dc90508945a9943b0a88842238ab5cdb3d74d80b",
+    "envelope_sha256": "7d7f5b3d07ca34c1040b329dc87518eb0f5cd54e951200cf250d24b89034361b",
+    "incorrect_key_pin": "rejected",
+    "incorrect_tip": "rejected",
+    "matches_base": true,
+    "matches_upstream_reference": true,
+    "original_vm_key": "ProgramCommitMismatch",
+    "rdoge_cli": "verified",
+    "receipt_sha256": "5f2705a6fbf28e8db4de3b880c597ffc07e1a458d91da9f2f3aeafbeadab3534",
+    "same_elf_other_layout": "AppVkCachedCommitMismatch",
+    "skipped_pre_bip34_bip30": false
+  }
+}

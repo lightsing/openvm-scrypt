@@ -1,0 +1,13 @@
+[package]
+name = "scrypt-intrinsic"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+wide-xor = ["dep:openvm-bigint-guest"]
+
+[dependencies]
+openvm-bigint-guest = { git = "https://github.com/openvm-org/openvm.git", rev = "05f3b73e7294fbb6d38155abafc98f1fe2bcfb73", optional = true }
+openvm-custom-insn = { git = "https://github.com/openvm-org/openvm.git", tag = "v2.1.0" }

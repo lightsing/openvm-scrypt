@@ -1,0 +1,13 @@
+/target/
+/local/
+*.log
+__pycache__/
+.DS_Store
+*.proof
+*.vk
+*.pin
+*.elf
+*.witness
+*.work
+.env
+.env.*

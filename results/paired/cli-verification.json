@@ -1,0 +1,20 @@
+{
+  "guestsha": {
+    "receipt_sha256": "5f2705a6fbf28e8db4de3b880c597ffc07e1a458d91da9f2f3aeafbeadab3534",
+    "key_sha256": "33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484",
+    "verified": true,
+    "wrong_key_pin": "rejected",
+    "wrong_endpoint": "rejected",
+    "stock_key": "ProgramCommitMismatch",
+    "proof_sha256": "424a010c634cdd0c642d332b5a06837e00a7ca640799026e41d778d3dad48998"
+  },
+  "internal": {
+    "receipt_sha256": "5f2705a6fbf28e8db4de3b880c597ffc07e1a458d91da9f2f3aeafbeadab3534",
+    "key_sha256": "33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484",
+    "verified": true,
+    "wrong_key_pin": "rejected",
+    "wrong_endpoint": "rejected",
+    "stock_key": "ProgramCommitMismatch",
+    "proof_sha256": "4c21128c79a20d8a46cb5c7c768c7ffb4de095f59d78232e58c6c0d568173f3e"
+  }
+}

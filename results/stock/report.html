@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>相对原版 rdoge 的实际证明时间</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --ink:var(--foreground,CanvasText); --dim:var(--muted-foreground,GrayText);
+  --edge:var(--border,color-mix(in srgb,CanvasText 16%,transparent));
+  --soft:color-mix(in srgb,var(--ink) 6%,transparent);
+  --paint:var(--chart-1,#2672c9); --loss:var(--destructive,#bf4931);
+  --mono:var(--font-mono,ui-monospace,monospace);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.55 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;cursor:pointer;min-width:0}
+button{background:transparent;border:none;padding:0}
+:focus-visible{outline:2px solid var(--ring,var(--paint));outline-offset:1px}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+select{border:1px solid var(--edge);background:var(--card,Canvas);border-radius:7px;max-width:100%;padding:6px 9px;font-size:13px}
+.tabs{display:flex;background:var(--soft);gap:3px;border-radius:8px;padding:3px}
+.tabs button{padding:4px 12px;border-radius:6px;color:var(--dim);font-size:12px}
+.tabs button[aria-pressed=true]{background:var(--card,Canvas);box-shadow:0 1px 3px #0001;color:var(--ink);font-weight:620}
+.grid{display:grid;width:100%;grid-template-columns:122px 90px 86px minmax(70px,1fr) 67px;gap:13px;align-items:center;text-align:right}
+.head{color:var(--dim);font-size:12px;padding:5px 0 8px;border-bottom:1px solid var(--edge)}
+.head span:first-child,.name{text-align:left}
+.row{height:43px;border-radius:5px;font-size:13px}
+.row:not(:last-child){border-bottom:1px solid color-mix(in srgb,var(--ink) 6%,transparent)}
+.row:hover{background:var(--soft)}
+.row[aria-pressed=true] .name{font-weight:650;text-decoration:underline;text-decoration-color:var(--paint);text-underline-offset:5px;text-decoration-thickness:2px}
+.num,.ratio,.label{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.ratio{font-weight:670;font-size:14px}
+.change{display:flex;align-items:center;gap:9px}
+.track{flex:1;height:13px;border-radius:3px;background:var(--soft);overflow:hidden}
+.track i{display:block;height:100%;background:var(--paint);border-radius:3px}
+.label{flex-basis:56px;font-size:12px}
+.slower .track i{background:var(--loss)}
+.slower .label{color:var(--loss)}
+.slower .ratio{font-weight:500}
+.detail{border-top:1px solid var(--edge);margin-top:5px;padding-top:11px;min-height:82px}
+.detail p{margin:0 0 5px;font-size:13px}
+.detail strong{font-weight:620}
+.muted,footer{font-size:12px;color:var(--dim)}
+footer{margin-top:7px;line-height:1.6}
+@media(max-width:600px){
+ .controls select,.tabs{width:100%}
+ .tabs button{flex:1;padding:4px 2px}
+ .grid{grid-template-columns:94px 67px 66px minmax(60px,1fr) 52px;gap:8px}
+ .num,.label,.row{font-size:12px}
+ .ratio{font-size:13px}
+ .change{gap:6px}
+ .label{flex-basis:48px}
+}
+@media(max-width:452px){
+ .grid{grid-template-columns:minmax(78px,1fr) 64px 62px 50px 49px;gap:4px}
+ .row{height:51px;grid-template-rows:24px 6px;align-content:center;row-gap:4px;position:relative}
+ .name{font-size:11.5px;line-height:1.3}
+ .num,.label{font-size:11px}
+ .ratio{font-size:11.5px}
+ .change{display:contents}
+ .label{grid-row:1;grid-column:4}
+ .track{grid-row:2;grid-column:1/-1;height:6px}
+ .row[aria-pressed=true] .name{text-decoration:none;color:var(--paint)}
+ .head{font-size:11px}
+ .detail{min-height:0}
+}
+@media(max-width:330px){
+ .grid{grid-template-columns:1.3fr 1fr 1fr .84fr .84fr;gap:2px}
+ .num,.label,.head,.ratio{font-size:10px}
+ .name{font-size:10px}
+ .row{height:55px}
+}
+</style>
+</head>
+<body>
+<div class="controls">
+ <select id="arm" aria-label="选择与原版 rdoge 比较的实现">
+  <option value="unified">完整 SCRYPT · 共用 SHA-256</option>
+  <option value="internal">上轮同一 VM · 完整 SCRYPT</option>
+  <option value="guestsha">上轮同一 VM · ROMix + SHA2</option>
+ </select>
+ <div class="tabs" role="group" aria-label="选择证明阶段">
+  <button type="button" data-phase="total" aria-pressed="true">总证明时间</button>
+  <button type="button" data-phase="app" aria-pressed="false">应用证明</button>
+  <button type="button" data-phase="aggregate" aria-pressed="false">递归聚合</button>
+ </div>
+</div>
+<div class="grid head"><span>任务</span><span>原版 / 秒</span><span>优化后 / 秒</span><span>耗时降幅</span><span>加速比</span></div>
+<div id="plot" aria-label="实际证明时间，选择一行查看工作量"></div>
+<div class="detail" id="detail" aria-live="polite"></div>
+<footer id="notes"></footer>
+<script>
+const data={"probe":{"base":{"total":87.199098792,"lo":87.199098792,"hi":87.199098792,"runs":1,"files":["results/timing/probe-base-1.jsonl"],"app":54.943714166,"aggregate":28.393164584,"segments":3,"insns":3585973,"cells":149680049,"blocks":1,"history":0,"key":"aee1e7c32e1c412d4e1abcad636c69bdbf8525c3ccd27e04336b98593ba7ef5c","guest_sha256":0,"custom_scrypt":0,"output":"probe-base-0c65e910642a","elf":"0201c68f21a1928c0f41e49b3d8a1a69e6552bfe69a333007ce6d937f0f01f5e","claim_or_digest":"0c65e910642ad67b76bf74b9e21d663ce5879e20e878b33aecb8030000000000"},"unified":{"total":44.1726445,"lo":44.1726445,"hi":44.1726445,"runs":1,"files":["results/joint/timing/probe-unified-1.jsonl"],"app":10.238692666,"aggregate":30.097068083000003,"segments":1,"insns":46209,"cells":8511642,"blocks":1,"history":0,"key":"12ee782f8992ff94b26beb7817c6fd6878a73e162c89cf740cf343e1e9c8146d","guest_sha256":0,"custom_scrypt":1,"output":"probe-unified-0c65e910642a","elf":"5fcc6e2e6387b01bf0c21b9594406aeda65aa2b403f51c4f2ec093149a783493","claim_or_digest":"0c65e910642ad67b76bf74b9e21d663ce5879e20e878b33aecb8030000000000"},"internal":{"total":43.09032,"lo":43.09032,"hi":43.09032,"runs":1,"files":["results/paired/timing/probe-internal-1.jsonl"],"app":9.960528333,"aggregate":29.317703166,"segments":1,"insns":46222,"cells":8512117,"blocks":1,"history":0,"key":"4f0e6f6deb7a1a16e842871858d4e2f8549d1fee57f0d47fbb58da86e258295a","guest_sha256":0,"custom_scrypt":1,"output":"probe-internal-0c65e910642a","elf":"12d41036bb9f829f030141b9b5343c1ad57debd0cd45ee5f9622c8a22fb39b44","claim_or_digest":"0c65e910642ad67b76bf74b9e21d663ce5879e20e878b33aecb8030000000000"},"guestsha":{"total":43.388021125,"lo":43.388021125,"hi":43.388021125,"runs":1,"files":["results/paired/timing/probe-guestsha-1.jsonl"],"app":10.072919292,"aggregate":29.485924958,"segments":1,"insns":55230,"cells":8852737,"blocks":1,"history":0,"key":"4f0e6f6deb7a1a16e842871858d4e2f8549d1fee57f0d47fbb58da86e258295a","guest_sha256":17,"custom_scrypt":0,"output":"probe-guestsha-0c65e910642a","elf":"12d41036bb9f829f030141b9b5343c1ad57debd0cd45ee5f9622c8a22fb39b44","claim_or_digest":"0c65e910642ad67b76bf74b9e21d663ce5879e20e878b33aecb8030000000000"}},"1025":{"base":{"total":89.890901959,"lo":89.890901959,"hi":89.890901959,"runs":1,"files":["results/timing/1025-base-1.jsonl"],"app":58.002975208,"aggregate":28.067717833000003,"segments":3,"insns":3796968,"cells":158660431,"blocks":1,"history":11,"key":"9324024da9d8979b09a7ab3d982d4924acc36328547469113124d612fc94ac12","guest_sha256":117,"custom_scrypt":0,"output":"block-base-d91101dd6d4d","elf":"37c73257fac00222509082153f07acf4c5347eaeab49a9d3501b09176ffe4d6c","claim_or_digest":"cb5cee2e40b32f67ba45b17820c1436924ba251d7ed5573458a687189bee8d4c"},"unified":{"total":45.230895375,"lo":45.115250833,"hi":45.491460042,"runs":3,"files":["results/joint/timing/1025-unified-1.jsonl","results/joint/timing/1025-unified-2.jsonl","results/joint/timing/1025-unified-3.jsonl"],"app":11.62809125,"aggregate":29.777420999999997,"segments":1,"insns":257116,"cells":17488765,"blocks":1,"history":11,"key":"59d7aa478cc321eb1380978588dc18bf95b0cf9811deff437b706e675ee17926","guest_sha256":117,"custom_scrypt":1,"output":"block-unified-d4db406a8de5","elf":"8a9205e8c21291ffd7c43454fa895f9af7b4dd63f54310f4ae5783ce1e014dd7","claim_or_digest":"cb5cee2e40b32f67ba45b17820c1436924ba251d7ed5573458a687189bee8d4c"},"internal":{"total":45.053551667,"lo":45.007628125,"hi":45.237243875,"runs":3,"files":["results/paired/timing/1025-internal-1.jsonl","results/paired/timing/1025-internal-2.jsonl","results/paired/timing/1025-internal-3.jsonl"],"app":11.843244125,"aggregate":29.554311834,"segments":1,"insns":257268,"cells":17494307,"blocks":1,"history":11,"key":"33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484","guest_sha256":117,"custom_scrypt":1,"output":"block-internal-de2c744f4c80","elf":"5eb37d17dcb33ae5027d3bcd169c1b1277b1297ffed17ac72163308f12756e31","claim_or_digest":"cb5cee2e40b32f67ba45b17820c1436924ba251d7ed5573458a687189bee8d4c"},"guestsha":{"total":44.889842208,"lo":44.884416875,"hi":45.211922375,"runs":3,"files":["results/paired/timing/1025-guestsha-1.jsonl","results/paired/timing/1025-guestsha-2.jsonl","results/paired/timing/1025-guestsha-3.jsonl"],"app":11.658721958,"aggregate":29.508120915999996,"segments":1,"insns":266538,"cells":17846759,"blocks":1,"history":11,"key":"33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484","guest_sha256":134,"custom_scrypt":0,"output":"block-guestsha-de2c744f4c80","elf":"5eb37d17dcb33ae5027d3bcd169c1b1277b1297ffed17ac72163308f12756e31","claim_or_digest":"cb5cee2e40b32f67ba45b17820c1436924ba251d7ed5573458a687189bee8d4c"}},"1025-1032":{"base":{"total":497.657079166,"lo":497.657079166,"hi":497.657079166,"runs":1,"files":["results/timing/1025-1032-base-1.jsonl"],"app":389.415968791,"aggregate":104.422275833,"segments":17,"insns":29560564,"cells":1233948720,"blocks":8,"history":11,"key":"9324024da9d8979b09a7ab3d982d4924acc36328547469113124d612fc94ac12","guest_sha256":383,"custom_scrypt":0,"output":"block-base-9545a55f045f","elf":"37c73257fac00222509082153f07acf4c5347eaeab49a9d3501b09176ffe4d6c","claim_or_digest":"da03df68f657aaf3ba084a461749e8877ff802113526113165dae9d30ef598f9"},"unified":{"total":79.228979584,"lo":78.617827625,"hi":79.951848875,"runs":3,"files":["results/joint/timing/1025-1032-unified-1.jsonl","results/joint/timing/1025-1032-unified-2.jsonl","results/joint/timing/1025-1032-unified-3.jsonl"],"app":41.251064083,"aggregate":34.151573,"segments":2,"insns":1241748,"cells":104575392,"blocks":8,"history":11,"key":"59d7aa478cc321eb1380978588dc18bf95b0cf9811deff437b706e675ee17926","guest_sha256":383,"custom_scrypt":8,"output":"block-unified-ebb43a1520fc","elf":"8a9205e8c21291ffd7c43454fa895f9af7b4dd63f54310f4ae5783ce1e014dd7","claim_or_digest":"da03df68f657aaf3ba084a461749e8877ff802113526113165dae9d30ef598f9"},"internal":{"total":79.884049417,"lo":79.619387291,"hi":80.83581425,"runs":3,"files":["results/paired/timing/1025-1032-internal-1.jsonl","results/paired/timing/1025-1032-internal-2.jsonl","results/paired/timing/1025-1032-internal-3.jsonl"],"app":41.557034666,"aggregate":34.522570251,"segments":2,"insns":1242929,"cells":104618722,"blocks":8,"history":11,"key":"33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484","guest_sha256":383,"custom_scrypt":8,"output":"block-internal-dfc5e09d2bf5","elf":"5eb37d17dcb33ae5027d3bcd169c1b1277b1297ffed17ac72163308f12756e31","claim_or_digest":"da03df68f657aaf3ba084a461749e8877ff802113526113165dae9d30ef598f9"},"guestsha":{"total":80.541715875,"lo":79.857189208,"hi":80.652453958,"runs":3,"files":["results/paired/timing/1025-1032-guestsha-1.jsonl","results/paired/timing/1025-1032-guestsha-2.jsonl","results/paired/timing/1025-1032-guestsha-3.jsonl"],"app":41.777356584,"aggregate":34.321197168000005,"segments":2,"insns":1317089,"cells":107438338,"blocks":8,"history":11,"key":"33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484","guest_sha256":519,"custom_scrypt":0,"output":"block-guestsha-dfc5e09d2bf5","elf":"5eb37d17dcb33ae5027d3bcd169c1b1277b1297ffed17ac72163308f12756e31","claim_or_digest":"da03df68f657aaf3ba084a461749e8877ff802113526113165dae9d30ef598f9"}},"1025-1088":{"base":{"total":3708.052437875,"lo":3708.052437875,"hi":3708.052437875,"runs":1,"files":["results/stock/timing/1025-1088-base-1.jsonl"],"app":2987.8172945,"aggregate":716.283090207,"segments":135,"insns":235325458,"cells":9815561382,"blocks":64,"history":11,"key":"9324024da9d8979b09a7ab3d982d4924acc36328547469113124d612fc94ac12","guest_sha256":1379,"custom_scrypt":0,"output":"block-base-f9708878b65a","elf":"37c73257fac00222509082153f07acf4c5347eaeab49a9d3501b09176ffe4d6c","claim_or_digest":"51411e858aa14a59ede3fbd3fdf06d5c04840b54d41806ecd55ea2bee92dfd44"},"unified":{"total":314.863192584,"lo":314.863192584,"hi":314.863192584,"runs":1,"files":["results/stock/timing/1025-1088-unified-1.jsonl"],"app":217.240755083,"aggregate":93.68867512499999,"segments":10,"insns":8774910,"cells":780572500,"blocks":64,"history":11,"key":"59d7aa478cc321eb1380978588dc18bf95b0cf9811deff437b706e675ee17926","guest_sha256":1379,"custom_scrypt":64,"output":"block-unified-b36ad915c038","elf":"8a9205e8c21291ffd7c43454fa895f9af7b4dd63f54310f4ae5783ce1e014dd7","claim_or_digest":"51411e858aa14a59ede3fbd3fdf06d5c04840b54d41806ecd55ea2bee92dfd44"},"internal":{"total":312.772716375,"lo":312.3219805,"hi":315.227106333,"runs":3,"files":["results/paired/timing/1025-1088-internal-1.jsonl","results/paired/timing/1025-1088-internal-2.jsonl","results/paired/timing/1025-1088-internal-3.jsonl"],"app":215.300990625,"aggregate":93.526715416,"segments":10,"insns":8783720,"cells":780893733,"blocks":64,"history":11,"key":"33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484","guest_sha256":1379,"custom_scrypt":64,"output":"block-internal-82145929268c","elf":"5eb37d17dcb33ae5027d3bcd169c1b1277b1297ffed17ac72163308f12756e31","claim_or_digest":"51411e858aa14a59ede3fbd3fdf06d5c04840b54d41806ecd55ea2bee92dfd44"},"guestsha":{"total":331.109500917,"lo":330.255483916,"hi":332.108964958,"runs":3,"files":["results/paired/timing/1025-1088-guestsha-1.jsonl","results/paired/timing/1025-1088-guestsha-2.jsonl","results/paired/timing/1025-1088-guestsha-3.jsonl"],"app":232.244894875,"aggregate":94.99547350099999,"segments":11,"insns":9377000,"cells":803450661,"blocks":64,"history":11,"key":"33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484","guest_sha256":2467,"custom_scrypt":0,"output":"block-guestsha-82145929268c","elf":"5eb37d17dcb33ae5027d3bcd169c1b1277b1297ffed17ac72163308f12756e31","claim_or_digest":"51411e858aa14a59ede3fbd3fdf06d5c04840b54d41806ecd55ea2bee92dfd44"}},"1034384":{"base":{"total":387.486815417,"lo":387.486815417,"hi":387.486815417,"runs":1,"files":["results/timing/1034384-base-1.jsonl"],"app":297.014073541,"aggregate":86.622042084,"segments":13,"insns":19951183,"cells":933677514,"blocks":1,"history":6235,"key":"9324024da9d8979b09a7ab3d982d4924acc36328547469113124d612fc94ac12","guest_sha256":19267,"custom_scrypt":0,"output":"block-base-a8076cd1a2d1","elf":"37c73257fac00222509082153f07acf4c5347eaeab49a9d3501b09176ffe4d6c","claim_or_digest":"6eb48097f8dd2ab2ac119cc595e234f7944a8c1d4a1117aea13ecd38298bc5e1"},"unified":{"total":345.3753175,"lo":345.3753175,"hi":345.3753175,"runs":1,"files":["results/joint/timing/1034384-unified-1.jsonl"],"app":255.190164625,"aggregate":86.366076625,"segments":11,"insns":16410410,"cells":792458148,"blocks":1,"history":6235,"key":"59d7aa478cc321eb1380978588dc18bf95b0cf9811deff437b706e675ee17926","guest_sha256":19267,"custom_scrypt":1,"output":"block-unified-c8d28004904b","elf":"8a9205e8c21291ffd7c43454fa895f9af7b4dd63f54310f4ae5783ce1e014dd7","claim_or_digest":"6eb48097f8dd2ab2ac119cc595e234f7944a8c1d4a1117aea13ecd38298bc5e1"},"internal":{"total":346.612527875,"lo":346.612527875,"hi":346.612527875,"runs":1,"files":["results/paired/timing/1034384-internal-1.jsonl"],"app":255.472583459,"aggregate":87.256693459,"segments":11,"insns":16400581,"cells":792114245,"blocks":1,"history":6235,"key":"33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484","guest_sha256":19267,"custom_scrypt":1,"output":"block-internal-5248c5e3bfa9","elf":"5eb37d17dcb33ae5027d3bcd169c1b1277b1297ffed17ac72163308f12756e31","claim_or_digest":"6eb48097f8dd2ab2ac119cc595e234f7944a8c1d4a1117aea13ecd38298bc5e1"},"guestsha":{"total":348.43667025,"lo":348.43667025,"hi":348.43667025,"runs":1,"files":["results/paired/timing/1034384-guestsha-1.jsonl"],"app":257.856809875,"aggregate":86.74628750000001,"segments":11,"insns":16409851,"cells":792466697,"blocks":1,"history":6235,"key":"33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484","guest_sha256":19284,"custom_scrypt":0,"output":"block-guestsha-5248c5e3bfa9","elf":"5eb37d17dcb33ae5027d3bcd169c1b1277b1297ffed17ac72163308f12756e31","claim_or_digest":"6eb48097f8dd2ab2ac119cc595e234f7944a8c1d4a1117aea13ecd38298bc5e1"}},"tree":{"base":{"total":540.551097208,"lo":540.551097208,"hi":540.551097208,"runs":1,"block":387.486815417,"wrap":75.828425916,"join":77.235855875,"files":["results/timing/1034384-base-1.jsonl","results/timing/join-base-1.jsonl"],"claim_or_digest":"87c5ea4d786ce0e5fd52c9a89e7c881a295ebce787a182e81ce3efd198ed63ac","key":"9324024da9d8979b09a7ab3d982d4924acc36328547469113124d612fc94ac12"},"unified":{"total":507.22959945799994,"lo":507.22959945799994,"hi":507.22959945799994,"runs":1,"block":345.3753175,"wrap":79.341652875,"join":82.512629083,"files":["results/joint/timing/1034384-unified-1.jsonl","results/joint/timing/join-unified-1.jsonl"],"claim_or_digest":"87c5ea4d786ce0e5fd52c9a89e7c881a295ebce787a182e81ce3efd198ed63ac","key":"59d7aa478cc321eb1380978588dc18bf95b0cf9811deff437b706e675ee17926"},"internal":{"total":508.950823625,"lo":508.950823625,"hi":508.950823625,"runs":1,"block":346.612527875,"wrap":79.290672208,"join":83.047623542,"files":["results/paired/timing/1034384-internal-1.jsonl","results/paired/timing/join-internal-1.jsonl"],"claim_or_digest":"87c5ea4d786ce0e5fd52c9a89e7c881a295ebce787a182e81ce3efd198ed63ac","key":"33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484"},"guestsha":{"total":510.162337625,"lo":510.162337625,"hi":510.162337625,"runs":1,"block":348.43667025,"wrap":78.838097625,"join":82.88756975,"files":["results/paired/timing/1034384-guestsha-1.jsonl","results/paired/timing/join-guestsha-1.jsonl"],"claim_or_digest":"87c5ea4d786ce0e5fd52c9a89e7c881a295ebce787a182e81ce3efd198ed63ac","key":"33bbbeb4f9e10aa7fbe8c8181be52d4bdad090913bdf209af41c08a8451cd484"}}};
+const get=id=>document.getElementById(id);
+const picker=get('arm'), plot=get('plot');
+const fmt=(v,n=2)=>v.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
+const cases=[
+ ['probe','单个父头','只验证一次 scrypt，保留原有工作区。'],
+ ['1025','普通单块','高度 1,025，含 11 个回溯头。'],
+ ['1025-1032','连续 8 块','高度 1,025 至 1,032，合为一次区间证明。'],
+ ['1025-1088','连续 64 块','高度 1,025 至 1,088，合为一次区间证明。'],
+ ['1034384','AuxPoW 单块','高度 1,034,384，检查 6,235 个历史头，只计算一次父头 scrypt。'],
+ ['tree','含前缀合并','包装已验证的前缀，证明 AuxPoW 新区块，再合并两份证明。']
+].filter(([k])=>data[k]);
+let phase='total', active=data['1025-1088']?'1025-1088':'1025';
+const seconds=v=>fmt(v);
+function detail(){
+ const [k,name,text]=cases.find(([c])=>c===active);
+ const base=data[k].base, next=data[k][picker.value], saved=base[phase]-next[phase];
+ const msg=saved>=0?'节省 '+fmt(saved)+' 秒':'增加 '+fmt(-saved)+' 秒';
+ const sampleNote=next.runs===1?'两种实现各测一次。':'原版测一次，加速版取 '+next.runs+' 次中位数，总证明耗时范围为 '+fmt(next.lo)+'–'+fmt(next.hi)+' 秒。';
+ const workloads=k==='tree'?'含包装与合并':('VM 分段 '+base.segments+' → '+next.segments);
+ const scope=k==='tree'?('优化后各阶段用时为 '+[next.wrap,next.block,next.join].map(s=>fmt(s)+' 秒').join('、')+'。'):
+  'guest 指令从 '+fmt(base.insns,0)+' 条降至 '+fmt(next.insns,0)+' 条。';
+ get('detail').innerHTML='<p><strong>'+name+'　'+msg+'</strong>　<span class="muted">'+workloads+'</span></p><p>'+text+scope+'</p>'+
+ '<div class="muted">'+sampleNote+'</div>';
+ for(const row of plot.children)row.setAttribute('aria-pressed',String(row.dataset.key===k));
+}
+function draw(){
+ if(active==='tree'&&phase!=='total')active='1034384';
+ for(const b of document.querySelectorAll('[data-phase]'))b.setAttribute('aria-pressed',String(b.dataset.phase===phase));
+ plot.replaceChildren();
+ for(const [k,name] of cases){
+  if(k==='tree'&&phase!=='total')continue;
+  const a=data[k].base[phase],b=data[k][picker.value][phase], pct=100*(1-b/a);
+  const r=document.createElement('button');
+  r.type='button';r.dataset.key=k;r.className='grid row'+(pct<0?' slower':'');
+  r.innerHTML='<span class="name">'+name+'</span><span class="num">'+seconds(a)+'</span><span class="num">'+seconds(b)+'</span>'+
+   '<span class="change"><span class="track" aria-hidden="true"><i style="width:'+Math.min(100,Math.abs(pct))+'%"></i></span>'+
+   '<span class="label">'+(pct<0?'−':'')+fmt(Math.abs(pct),1)+'%</span></span><span class="ratio">'+fmt(a/b)+'×</span>';
+  r.onclick=()=>{active=k;detail()};plot.appendChild(r);
+ }
+ const phaseNote=phase==='total'?'含应用证明和任务内递归聚合，排除初始化和验证。':phase==='app'?'仅含应用证明。':'仅含任务内聚合，负降幅表示该阶段用时增加。';
+ get('notes').textContent='OpenVM 2.1 · M3 Pro · 4 线程。原版保留 SHA2，使用软件计算 scrypt。'+phaseNote;
+ detail();
+}
+picker.onchange=draw;
+for(const b of document.querySelectorAll('[data-phase]'))b.onclick=()=>{phase=b.dataset.phase;draw()};
+draw();
+</script>
+</body>
+</html>
